@@ -68,18 +68,34 @@ export function errorMessage(err: unknown, fallback = 'Request failed'): string 
 export interface AdminClientOptions {
   baseUrl?: string
   onUnauthorized?: () => void
+  fetch?: typeof globalThis.fetch
+}
+
+function shouldSetJsonContentType(body: BodyInit): boolean {
+  if (typeof FormData !== 'undefined' && body instanceof FormData) return false
+  if (typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams) return false
+  if (typeof Blob !== 'undefined' && body instanceof Blob) return false
+  if (typeof ArrayBuffer !== 'undefined' && (body instanceof ArrayBuffer || ArrayBuffer.isView(body))) return false
+  if (typeof ReadableStream !== 'undefined' && body instanceof ReadableStream) return false
+  return true
 }
 
 /** Lightweight same-origin JSON API helper for cookie-authenticated admin SPAs. */
 export function createAdminClient(options: AdminClientOptions = {}) {
   const base = (options.baseUrl ?? '').replace(/\/$/, '')
+  const fetchImpl = options.fetch ?? fetch
 
   async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const headers = new Headers(init.headers)
-    if (init.body !== undefined && !headers.has('Content-Type')) {
+    if (
+      init.body !== undefined &&
+      init.body !== null &&
+      !headers.has('Content-Type') &&
+      shouldSetJsonContentType(init.body)
+    ) {
       headers.set('Content-Type', 'application/json')
     }
-    const res = await fetch(`${base}${path}`, {
+    const res = await fetchImpl(`${base}${path}`, {
       credentials: 'include',
       ...init,
       headers,
@@ -112,14 +128,14 @@ export function createAdminClient(options: AdminClientOptions = {}) {
   }
 
   return {
-    get: <T>(path: string) => request<T>(path, { method: 'GET' }),
-    post: <T>(path: string, body?: unknown) =>
-      request<T>(path, { method: 'POST', body: body !== undefined ? JSON.stringify(body) : undefined }),
-    put: <T>(path: string, body?: unknown) =>
-      request<T>(path, { method: 'PUT', body: body !== undefined ? JSON.stringify(body) : undefined }),
-    patch: <T>(path: string, body?: unknown) =>
-      request<T>(path, { method: 'PATCH', body: body !== undefined ? JSON.stringify(body) : undefined }),
-    del: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
+    get: <T>(path: string, init?: RequestInit) => request<T>(path, { ...init, method: 'GET' }),
+    post: <T>(path: string, body?: unknown, init?: RequestInit) =>
+      request<T>(path, { ...init, method: 'POST', body: body !== undefined ? JSON.stringify(body) : init?.body }),
+    put: <T>(path: string, body?: unknown, init?: RequestInit) =>
+      request<T>(path, { ...init, method: 'PUT', body: body !== undefined ? JSON.stringify(body) : init?.body }),
+    patch: <T>(path: string, body?: unknown, init?: RequestInit) =>
+      request<T>(path, { ...init, method: 'PATCH', body: body !== undefined ? JSON.stringify(body) : init?.body }),
+    del: <T>(path: string, init?: RequestInit) => request<T>(path, { ...init, method: 'DELETE' }),
     request,
   }
 }

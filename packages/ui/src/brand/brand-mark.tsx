@@ -24,8 +24,7 @@ export function BrandMark({ size = 'sm', logoUrl, accentColor, label, className 
 
   const hasCustomBrand =
     typeof accentColor === 'string' &&
-    /^#[0-9a-fA-F]{6}$/.test(accentColor) &&
-    accentColor.toLowerCase() !== '#2563eb'
+    /^#[0-9a-fA-F]{6}$/.test(accentColor)
 
   const glyph = label?.trim() ? initials(label, '') : ''
   const customStyle = hasCustomBrand ? ({ '--brand': accentColor } as CSSProperties) : undefined

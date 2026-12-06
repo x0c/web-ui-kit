@@ -1,7 +1,13 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: {
+    index: 'src/index.ts',
+    'data-table': 'src/patterns/data-table.tsx',
+    'command-palette': 'src/patterns/command-palette.tsx',
+    otp: 'src/primitives/input-otp.tsx',
+    client: 'src/lib/utils.ts',
+  },
   format: ['esm'],
   dts: false,
   clean: true,

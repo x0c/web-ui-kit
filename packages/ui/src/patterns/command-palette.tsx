@@ -22,6 +22,7 @@ export interface CommandPaletteProps {
   placeholder?: string
   emptyLabel?: string
   title?: string
+  disableShortcut?: boolean
 }
 
 /** Keyboard-first command palette (⌘K / Ctrl+K) wrapping cmdk in Flat Monochrome surfaces. */
@@ -32,6 +33,7 @@ export function CommandPalette({
   placeholder = 'Jump to section or action…',
   emptyLabel = 'No matching commands.',
   title = 'Command Palette',
+  disableShortcut = false,
 }: CommandPaletteProps) {
   const stateRef = useRef({ open, onOpenChange })
 
@@ -40,8 +42,9 @@ export function CommandPalette({
   }, [open, onOpenChange])
 
   useEffect(() => {
+    if (disableShortcut) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.altKey) return
+      if (e.isComposing || e.altKey || e.shiftKey) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         stateRef.current.onOpenChange(!stateRef.current.open)
@@ -49,7 +52,7 @@ export function CommandPalette({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [disableShortcut])
 
   const groups = new Map<string, CommandAction[]>()
   for (const item of items) {
@@ -73,7 +76,7 @@ export function CommandPalette({
               className="h-full w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/70"
             />
           </div>
-          <Command.List className="max-h-[320px] overflow-y-auto p-1.5">
+          <Command.List className="max-h-[320px] scroll-pb-3 overflow-y-auto p-1.5 pb-3">
             <Command.Empty className="py-8 text-center text-xs text-muted-foreground">
               {emptyLabel}
             </Command.Empty>
@@ -88,7 +91,7 @@ export function CommandPalette({
                   return (
                     <Command.Item
                       key={item.id}
-                      value={[item.label, ...(item.keywords ?? [])].join(' ')}
+                      value={[item.label, group, item.id, ...(item.keywords ?? [])].join(' ')}
                       onSelect={() => {
                         onOpenChange(false)
                         item.onSelect()

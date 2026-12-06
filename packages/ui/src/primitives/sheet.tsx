@@ -38,10 +38,12 @@ function SheetContent({
   children,
   side = 'right',
   showCloseButton = true,
+  closeLabel = 'Close',
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   side?: 'right' | 'left'
   showCloseButton?: boolean
+  closeLabel?: string
 }) {
   return (
     <SheetPortal>
@@ -65,7 +67,7 @@ function SheetContent({
               variant="ghost"
               size="icon-sm"
               className="absolute top-3.5 right-3.5 text-muted-foreground hover:text-foreground"
-              aria-label="Close"
+              aria-label={closeLabel}
             >
               <XIcon className="size-4" />
             </Button>

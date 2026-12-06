@@ -172,27 +172,29 @@ try {
     }
   }
 
-  // Mobile 390px single-line header & zero horizontal overflow check
+  // Mobile 390px single-line header & zero horizontal overflow check across Overview and Patterns & Data
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: 'Overview' }).click()
-  await page.waitForTimeout(100)
-  const mobileCheck = await page.evaluate(() => {
-    const header = document.querySelector('header')
-    return {
-      headerHeight: header ? Math.round(header.getBoundingClientRect().height) : 0,
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
+  for (const mobileTab of ['Overview', 'Patterns & Data']) {
+    await page.getByRole('button', { name: mobileTab }).click()
+    await page.waitForTimeout(100)
+    const mobileCheck = await page.evaluate(() => {
+      const header = document.querySelector('header')
+      return {
+        headerHeight: header ? Math.round(header.getBoundingClientRect().height) : 0,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }
+    })
+    totalChecked += 2
+    if (mobileCheck.headerHeight === 0 || mobileCheck.headerHeight > 58) {
+      layoutFailures.push({ check: `mobile-topbar-height:${mobileTab}`, ...mobileCheck })
     }
-  })
-  totalChecked += 2
-  if (mobileCheck.headerHeight === 0 || mobileCheck.headerHeight > 58) {
-    layoutFailures.push({ check: 'mobile-topbar-height', ...mobileCheck })
-  }
-  if (mobileCheck.scrollWidth > mobileCheck.innerWidth) {
-    layoutFailures.push({ check: 'mobile-horizontal-overflow', ...mobileCheck })
+    if (mobileCheck.scrollWidth > mobileCheck.innerWidth) {
+      layoutFailures.push({ check: `mobile-horizontal-overflow:${mobileTab}`, ...mobileCheck })
+    }
   }
 
-  console.log(JSON.stringify({ totalChecked, failures, layoutFailures, mobileCheck, errors }, null, 2))
+  console.log(JSON.stringify({ totalChecked, failures, layoutFailures, errors }, null, 2))
   if (errors.length > 0 || failures.length > 0 || layoutFailures.length > 0) {
     process.exitCode = 1
   }

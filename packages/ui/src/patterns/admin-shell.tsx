@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
-import { LogOut, Search } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { ChevronDown, LogOut, Search } from 'lucide-react'
+import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { BrandLockup, BrandMark } from '../brand/brand-mark'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
@@ -36,6 +36,7 @@ export interface CommandPaletteLabels {
   placeholder?: string
   emptyLabel?: string
   title?: string
+  shortcut?: string
 }
 
 export interface AdminShellProps {
@@ -62,6 +63,7 @@ export interface AdminShellProps {
   commandPaletteLabels?: CommandPaletteLabels
   extraCommands?: CommandAction[]
   sidebarFooter?: ReactNode
+  maxWidthClassName?: string
   children: ReactNode
 }
 
@@ -78,6 +80,7 @@ export function AppTopbar({
   onSignOut,
   signOutLabel = 'Sign out',
   accountMenuLabel = 'Account menu',
+  maxWidthClassName = 'max-w-[1360px]',
   children,
 }: {
   product?: ReactNode
@@ -92,6 +95,7 @@ export function AppTopbar({
   onSignOut?: () => void
   signOutLabel?: string
   accountMenuLabel?: string
+  maxWidthClassName?: string
   children?: ReactNode
 }) {
   const hasExplicitBrand = Boolean(brand || brandName || brandLogoUrl)
@@ -116,7 +120,7 @@ export function AppTopbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background">
-      <div className="mx-auto flex h-14 max-w-[1160px] items-center gap-3 px-4 sm:px-6">
+      <div className={cn('mx-auto flex h-14 items-center gap-3 px-4 sm:px-6', maxWidthClassName)}>
         {onBrandClick ? (
           <button
             type="button"
@@ -175,9 +179,10 @@ function UserMenu({
         <button
           type="button"
           aria-label={accountMenuLabel}
-          className="ml-1.5 cursor-pointer rounded-full transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className="ml-1 inline-flex cursor-pointer items-center gap-1 rounded-full pr-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
           <UserAvatar name={user.displayName} email={user.email} url={user.avatarUrl} size="sm" />
+          <ChevronDown className="size-3 text-muted-foreground" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -237,9 +242,10 @@ export function MobileTabBar({
   label?: string
 }) {
   return (
+    <div className="sticky top-14 z-20 border-b border-border bg-background md:hidden">
     <nav
       aria-label={label}
-      className="sticky top-14 z-20 flex overflow-x-auto border-b border-border bg-background px-4 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+      className="flex overflow-x-auto px-4 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {items.map((item) => {
         const active = item.id === activeId
@@ -265,13 +271,15 @@ export function MobileTabBar({
         )
       })}
     </nav>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent" />
+    </div>
   )
 }
 
 /** Two-column workspace: sticky 204px monochrome sidebar beside main content. */
-export function AppFrame({ sidebar, children }: { sidebar: ReactNode; children: ReactNode }) {
+export function AppFrame({ sidebar, maxWidthClassName = 'max-w-[1360px]', children }: { sidebar: ReactNode; maxWidthClassName?: string; children: ReactNode }) {
   return (
-    <div className="mx-auto grid max-w-[1160px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-24 sm:px-6 md:grid-cols-[204px_minmax(0,1fr)] md:gap-12 md:pt-10">
+    <div className={cn('mx-auto grid grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-24 sm:px-6 md:grid-cols-[204px_minmax(0,1fr)] md:gap-10 md:pt-10', maxWidthClassName)}>
       <aside className="hidden min-w-0 md:sticky md:top-[88px] md:block md:self-start">{sidebar}</aside>
       <main className="min-w-0">{children}</main>
     </div>
@@ -352,9 +360,18 @@ export function AdminShell({
   commandPaletteLabels,
   extraCommands = [],
   sidebarFooter,
+  maxWidthClassName = 'max-w-[1360px]',
   children,
 }: AdminShellProps) {
   const [cmdOpen, setCmdOpen] = useState(false)
+  const shortcutHint = useSyncExternalStore(
+    () => () => {},
+    () =>
+      typeof navigator !== 'undefined' && !/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+        ? 'Ctrl K'
+        : '⌘K',
+    () => '⌘K',
+  )
   const sections: Array<{ title?: string; items: AdminNavItem[] }> = []
   for (const item of nav) {
     const last = sections[sections.length - 1]
@@ -397,6 +414,7 @@ export function AdminShell({
         onSignOut={onSignOut}
         signOutLabel={signOutLabel}
         accountMenuLabel={accountMenuLabel}
+        maxWidthClassName={maxWidthClassName}
       >
         {enableCommandPalette && (
           <Button
@@ -410,7 +428,7 @@ export function AdminShell({
             <Search className="size-3.5" />
             <span>{commandPaletteLabels?.trigger ?? 'Search'}</span>
             <kbd className="rounded border border-border bg-muted px-1 py-0.2 font-mono text-[10px]">
-              ⌘K
+              {commandPaletteLabels?.shortcut ?? shortcutHint}
             </kbd>
           </Button>
         )}
@@ -438,6 +456,7 @@ export function AdminShell({
       />
 
       <AppFrame
+        maxWidthClassName={maxWidthClassName}
         sidebar={
           <SideNav label={navAriaLabel}>
             {sections.map((sec, idx) => (
@@ -507,7 +526,9 @@ export function PageHeader({
 
 export interface MetricItem {
   label: string
-  value?: number | string | null
+  value?: ReactNode
+  subvalue?: ReactNode
+  valueClassName?: string
 }
 
 /** Single 1px hairline-divided metric strip for overview KPIs. */
@@ -539,9 +560,12 @@ export function MetricStrip({
             {loading ? (
               <Skeleton className="mt-1.5 h-[28px] w-14" />
             ) : (
-              <div className="mt-1.5 truncate text-[28px] leading-none font-semibold tracking-[-0.03em] tabular">
-                {m.value ?? 0}
-              </div>
+              <>
+                <div className={cn('mt-1.5 text-[22px] leading-tight font-semibold tracking-[-0.03em] tabular sm:text-[26px]', m.valueClassName)}>
+                  {m.value ?? 0}
+                </div>
+                {m.subvalue && <div className="mt-1 truncate text-xs text-muted-foreground tabular">{m.subvalue}</div>}
+              </>
             )}
           </div>
         ))}

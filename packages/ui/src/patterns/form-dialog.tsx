@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from 'react'
+import { useRef, type FormEvent, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
 import {
@@ -21,12 +21,13 @@ export interface FormDialogProps {
   pending?: boolean
   submitLabel?: string
   cancelLabel?: string
+  closeLabel?: string
   onSubmit: (e: FormEvent<HTMLFormElement>) => void | Promise<void>
   maxWidthClassName?: string
   children: ReactNode
 }
 
-/** Standardized modal form for focused creation and edit flows. */
+/** Standardized modal form for focused creation and edit flows with synchronous double-submit protection. */
 export function FormDialog({
   open,
   onOpenChange,
@@ -36,17 +37,24 @@ export function FormDialog({
   pending = false,
   submitLabel = 'Save',
   cancelLabel = 'Cancel',
+  closeLabel,
   onSubmit,
   maxWidthClassName = 'sm:max-w-[520px]',
   children,
 }: FormDialogProps) {
+  const inFlightRef = useRef(false)
+
   return (
-    <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <DialogContent className={cn(maxWidthClassName)}>
+    <Dialog open={open} onOpenChange={(next) => !pending && !inFlightRef.current && onOpenChange(next)}>
+      <DialogContent closeLabel={closeLabel} className={cn(maxWidthClassName)}>
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            void onSubmit(e)
+            if (pending || inFlightRef.current) return
+            inFlightRef.current = true
+            void Promise.resolve(onSubmit(e)).finally(() => {
+              inFlightRef.current = false
+            })
           }}
           className="grid gap-4"
         >

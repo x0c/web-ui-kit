@@ -1,22 +1,35 @@
 import {
   AdminShell,
   type AdminNavItem,
+  AppTile,
   Badge,
   Button,
   CatalogBadge,
   Checkbox,
+  CodeBlock,
   type ColumnDef,
+  Combobox,
   ConfirmAction,
+  ConnectionBanner,
   CopyButton,
   DataTable,
+  DataTableColumnHeader,
+  DateRangePicker,
+  type DateRangeValue,
+  DescriptionList,
+  DetailSheet,
   EditorialSection,
   EmptyState,
+  ErrorBoundary,
+  ErrorState,
   FormDialog,
   FormField,
   Input,
   InsetList,
   LoadingButton,
   LocaleSwitcher,
+  LogViewer,
+  type LogEntry,
   MetricStrip,
   Notice,
   PageHeader,
@@ -24,26 +37,32 @@ import {
   type PageSkeletonVariant,
   Panel,
   PasswordInput,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  QuotaBar,
+  RadioGroup,
+  RadioGroupItem,
   Row,
   RowIcon,
   SecretDialog,
   type SecretReveal,
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
+  SegmentedControl,
   ShellSkeleton,
   SignInScreen,
+  Sparkline,
+  Squircle,
   StatusDot,
   Switch,
   Tabs,
   TabsList,
   TabsTrigger,
+  ThemeMenuGroup,
+  ThemeSwitcher,
   Toaster,
   toast,
+  toastUndo,
+  useTheme,
 } from '@x0c/ui'
 import {
   Activity,
@@ -54,12 +73,15 @@ import {
   Moon,
   Plus,
   ShieldCheck,
+  SlidersHorizontal,
   Sun,
+  Trash2,
 } from 'lucide-react'
 import { useState } from 'react'
 
 const NAV: AdminNavItem[] = [
   { id: 'overview', label: 'Overview', icon: Activity, section: 'Workspace' },
+  { id: 'patterns', label: 'Patterns & Data', icon: SlidersHorizontal, section: 'Workspace' },
   { id: 'placeholders', label: 'Placeholders', icon: Layers, section: 'Workspace' },
   { id: 'auth', label: 'Auth & Forms', icon: ShieldCheck, section: 'Security' },
 ]
@@ -84,16 +106,59 @@ const SAMPLE_ROWS: SampleRow[] = Array.from({ length: 14 }, (_, idx) => ({
   endpoints: (idx + 1) * 3,
 }))
 
+const COMBOBOX_OPTIONS = [
+  { value: 'hongkong', label: 'Hong Kong', description: 'hk-edge-01 · 18ms' },
+  { value: 'seoul', label: 'Seoul', description: 'kr-edge-02 · 32ms' },
+  { value: 'tokyo', label: 'Tokyo', description: 'jp-edge-03 · 41ms' },
+  { value: 'oregon', label: 'Oregon', description: 'us-west-01 · 128ms' },
+] as const
+
+const SAMPLE_LOGS: LogEntry[] = [
+  { id: '1', timestamp: '10:15:01', level: 'info', source: 'gateway', message: 'Connected to upstream pool (3 nodes)' },
+  { id: '2', timestamp: '10:15:04', level: 'debug', source: 'auth', message: 'JWKS cache hit (ttl=295s)' },
+  { id: '3', timestamp: '10:15:09', level: 'warn', source: 'billing', message: 'Webhook retry #2 scheduled in 15s' },
+  { id: '4', timestamp: '10:15:12', level: 'error', source: 'push', message: 'APNs timeout for device_9f2a (504)' },
+]
+
+function CrashTest({ shouldCrash }: { shouldCrash: boolean }) {
+  if (shouldCrash) {
+    throw new Error('Simulated render failure in Playground')
+  }
+  return <Notice tone="success">Component tree is healthy.</Notice>
+}
+
+function renderBulkArchiveActions(selected: SampleRow[], clear: () => void) {
+  return (
+    <Button
+      size="xs"
+      variant="destructive"
+      onClick={() => {
+        const count = selected.length
+        clear()
+        toastUndo({
+          message: `Archived ${count} tenant(s)`,
+          onUndo: () => {
+            toast.success('Restored archived tenants')
+          },
+        })
+      }}
+    >
+      <Trash2 className="size-3" />
+      Archive
+    </Button>
+  )
+}
+
 function createSampleColumns(onInspect: (row: SampleRow) => void): ColumnDef<SampleRow, unknown>[] {
   return [
     {
       accessorKey: 'id',
-      header: 'ID',
+      header: ({ column }) => <DataTableColumnHeader column={column} title="ID" />,
       cell: ({ row }) => <span className="font-mono text-xs">{row.original.id}</span>,
     },
     {
       accessorKey: 'name',
-      header: 'Name',
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Name" />,
       cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
     },
     {
@@ -103,7 +168,7 @@ function createSampleColumns(onInspect: (row: SampleRow) => void): ColumnDef<Sam
     },
     {
       accessorKey: 'endpoints',
-      header: 'Endpoints',
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Endpoints" />,
       cell: ({ row }) => <span className="font-mono text-xs tabular">{row.original.endpoints}</span>,
     },
     {
@@ -122,7 +187,7 @@ function createSampleColumns(onInspect: (row: SampleRow) => void): ColumnDef<Sam
 
 export function App() {
   const [tab, setTab] = useState('overview')
-  const [theme, setTheme] = useState<'system' | 'light' | 'dark'>('system')
+  const { theme, setTheme } = useTheme({ defaultTheme: 'system' })
   const [locale, setLocale] = useState('en')
   const [secret, setSecret] = useState<SecretReveal | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -135,14 +200,14 @@ export function App() {
   const [skeletonVariant, setSkeletonVariant] = useState<PageSkeletonVariant>('overview')
   const [showShellPreview, setShowShellPreview] = useState(false)
 
-  const applyTheme = (next: 'system' | 'light' | 'dark') => {
-    setTheme(next)
-    if (next === 'system') {
-      document.documentElement.removeAttribute('data-theme')
-    } else {
-      document.documentElement.setAttribute('data-theme', next)
-    }
-  }
+  // New patterns showcase state
+  const [windowMode, setWindowMode] = useState<'1h' | '24h' | '7d'>('24h')
+  const [region, setRegion] = useState<string | string[]>('hongkong')
+  const [regions, setRegions] = useState<string | string[]>(['hongkong', 'seoul'])
+  const [dateRange, setDateRange] = useState<DateRangeValue | null>(null)
+  const [radioVal, setRadioVal] = useState('balanced')
+  const [cursorPage, setCursorPage] = useState(0)
+  const [shouldCrash, setShouldCrash] = useState(false)
 
   if (showShellPreview) {
     return (
@@ -169,6 +234,7 @@ export function App() {
         onSelectNav={setTab}
         enableCommandPalette
         user={{ email: 'alex@example.com', displayName: 'Alex Rivera' }}
+        userMenuExtra={<ThemeMenuGroup value={theme} onChange={setTheme} />}
         onSignOut={() => toast.info('Sign out clicked')}
         topbarActions={
           <div className="flex items-center gap-1 rounded-md border border-border p-0.5">
@@ -177,7 +243,7 @@ export function App() {
                 key={mode}
                 size="xs"
                 variant={theme === mode ? 'default' : 'ghost'}
-                onClick={() => applyTheme(mode)}
+                onClick={() => setTheme(mode)}
                 aria-label={`Theme ${mode}`}
               >
                 {mode === 'system' ? <Monitor /> : mode === 'light' ? <Sun /> : <Moon />}
@@ -243,6 +309,9 @@ export function App() {
                 initialPageSize={5}
                 pageSizeOptions={[5, 10, 20]}
                 searchPlaceholder="Filter tenants…"
+                enableRowSelection
+                onRowClick={(row) => setSheetRow(row)}
+                bulkActions={renderBulkArchiveActions}
               />
             </div>
 
@@ -309,6 +378,180 @@ export function App() {
           </>
         )}
 
+        {tab === 'patterns' && (
+          <>
+            <PageHeader
+              title="Patterns & Data Widgets"
+              actions={
+                <>
+                  <ThemeSwitcher value={theme} onChange={setTheme} />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      toastUndo({
+                        message: 'Deleted webhook endpoint',
+                        onUndo: () => {
+                          toast.success('Undo applied')
+                        },
+                      })
+                    }
+                  >
+                    Trigger Undo Toast
+                  </Button>
+                </>
+              }
+            />
+
+            <div className="mb-5 space-y-2">
+              <ConnectionBanner status="offline" pendingCount={3} onRetry={() => toast.info('Retrying…')} />
+              <ConnectionBanner status="reconnecting" />
+            </div>
+
+            <Panel title="Selection, Filters & Popover">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="SegmentedControl">
+                  <SegmentedControl
+                    ariaLabel="Time window"
+                    size="sm"
+                    value={windowMode}
+                    onValueChange={setWindowMode}
+                    options={[
+                      { value: '1h', label: '1h' },
+                      { value: '24h', label: '24h' },
+                      { value: '7d', label: '7d' },
+                    ]}
+                  />
+                </FormField>
+                <FormField label="DateRangePicker">
+                  <DateRangePicker value={dateRange} onChange={setDateRange} includeTime />
+                </FormField>
+                <FormField label="Combobox (Single)">
+                  <Combobox
+                    options={COMBOBOX_OPTIONS}
+                    value={region}
+                    onChange={setRegion}
+                    clearable
+                    size="sm"
+                    placeholder="Select region…"
+                  />
+                </FormField>
+                <FormField label="Combobox (Multi)">
+                  <Combobox
+                    multiple
+                    clearable
+                    size="sm"
+                    options={COMBOBOX_OPTIONS}
+                    value={regions}
+                    onChange={setRegions}
+                    placeholder="Select regions…"
+                  />
+                </FormField>
+                <FormField label="RadioGroup">
+                  <RadioGroup value={radioVal} onValueChange={setRadioVal} className="flex gap-4">
+                    <div className="flex items-center gap-2 text-xs">
+                      <RadioGroupItem id="pg-rg-balanced" value="balanced" />
+                      <label htmlFor="pg-rg-balanced" className="cursor-pointer">Balanced</label>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs">
+                      <RadioGroupItem id="pg-rg-strict" value="strict" />
+                      <label htmlFor="pg-rg-strict" className="cursor-pointer">Strict</label>
+                    </div>
+                  </RadioGroup>
+                </FormField>
+                <FormField label="Popover & Squircle">
+                  <div className="flex items-center gap-3">
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button size="sm" variant="outline">Open Popover</Button>
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="text-xs">
+                        Popover surface aligned with Flat Monochrome tokens.
+                      </PopoverContent>
+                    </Popover>
+                    <Squircle className="size-9">
+                      <span className="grid size-full place-items-center bg-primary text-xs font-semibold text-primary-foreground">
+                        x0c
+                      </span>
+                    </Squircle>
+                    <AppTile name="Forenote" size="md" squircle />
+                  </div>
+                </FormField>
+              </div>
+            </Panel>
+
+            <Panel title="QuotaBar, Sparkline & DescriptionList">
+              <div className="space-y-5">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <QuotaBar label="API Requests" value={42} max={100} valueLabel="42k / 100k" />
+                  <QuotaBar label="Token Budget" value={82} max={100} valueLabel="82%" />
+                  <QuotaBar label="Storage Quota" value={96} max={100} valueLabel="96%" />
+                </div>
+                <div className="flex flex-wrap items-center gap-6">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span>Latency</span>
+                    <Sparkline data={[18, 22, 19, 25, 21, 17, 16]} tone="success" ariaLabel="Latency trend" />
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span>Error Rate</span>
+                    <Sparkline data={[1, 2, 1, 4, 6, 5, 8]} tone="danger" ariaLabel="Error trend" />
+                  </div>
+                </div>
+                <DescriptionList
+                  items={[
+                    { label: 'Service ID', value: 'svc_01928374', mono: true, copyValue: 'svc_01928374' },
+                    { label: 'Region', value: 'hongkong (ap-east-1)' },
+                    { label: 'Webhook URL', value: 'https://api.example.com/hooks', mono: true, span: 2 },
+                  ]}
+                />
+              </div>
+            </Panel>
+
+            <Panel title="CodeBlock & LogViewer">
+              <div className="space-y-4">
+                <CodeBlock
+                  title="audit_query.sql"
+                  language="sql"
+                  showLineNumbers
+                  collapsible
+                  code={`SELECT id, actor, action, created_at\nFROM audit_events\nWHERE tenant_id = 'tenant-1'\nORDER BY created_at DESC\nLIMIT 20;`}
+                />
+                <LogViewer entries={SAMPLE_LOGS} maxHeightClassName="h-44" />
+              </div>
+            </Panel>
+
+            <Panel title="Cursor Pagination Preview" flush>
+              <DataTable
+                className="rounded-none border-0"
+                searchable={false}
+                columns={columns}
+                data={SAMPLE_ROWS.slice(cursorPage * 3, cursorPage * 3 + 3)}
+                cursorPagination={{
+                  hasPreviousPage: cursorPage > 0,
+                  hasNextPage: (cursorPage + 1) * 3 < SAMPLE_ROWS.length,
+                  onPrevious: () => setCursorPage((p) => Math.max(0, p - 1)),
+                  onNext: () => setCursorPage((p) => p + 1),
+                  pageLabel: `Cursor #${cursorPage + 1}`,
+                  summaryLabel: 'Stream window',
+                }}
+              />
+            </Panel>
+
+            <Panel
+              title="ErrorBoundary & ErrorState"
+              action={
+                <Button size="xs" variant="outline" onClick={() => setShouldCrash(true)}>
+                  Simulate Crash
+                </Button>
+              }
+            >
+              <ErrorBoundary onReset={() => setShouldCrash(false)}>
+                <CrashTest shouldCrash={shouldCrash} />
+              </ErrorBoundary>
+            </Panel>
+          </>
+        )}
+
         {tab === 'placeholders' && (
           <>
             <PageHeader
@@ -343,6 +586,15 @@ export function App() {
                 title="No webhooks configured"
                 description="Add an endpoint to receive delivery receipts."
                 action={<Button size="sm">Create endpoint</Button>}
+              />
+            </Panel>
+
+            <Panel title="ErrorState" flush>
+              <ErrorState
+                title="Failed to load metrics"
+                description="The upstream collector returned HTTP 503."
+                details="Error: ECONNREFUSED 127.0.0.1:9090"
+                onRetry={() => toast.info('Retry clicked')}
               />
             </Panel>
           </>
@@ -466,22 +718,26 @@ export function App() {
         </div>
       </FormDialog>
 
-      <Sheet open={!!sheetRow} onOpenChange={(open) => !open && setSheetRow(null)}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>{sheetRow?.name}</SheetTitle>
-            <SheetDescription>Inspect entity details inside a slide-over drawer.</SheetDescription>
-          </SheetHeader>
-          <SheetBody>
-            <pre className="rounded-md border border-border bg-muted p-3 font-mono text-xs">
-              {JSON.stringify(sheetRow, null, 2)}
-            </pre>
-          </SheetBody>
-          <SheetFooter>
-            <Button onClick={() => setSheetRow(null)}>Close</Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
+      <DetailSheet
+        open={!!sheetRow}
+        onOpenChange={(open) => !open && setSheetRow(null)}
+        title={sheetRow?.name ?? ''}
+        description="Inspect entity details inside a slide-over drawer."
+        footer={<Button onClick={() => setSheetRow(null)}>Close</Button>}
+      >
+        {sheetRow && (
+          <>
+            <DescriptionList
+              items={[
+                { label: 'ID', value: sheetRow.id, mono: true, copyValue: sheetRow.id },
+                { label: 'Status', value: <CatalogBadge source={STATUS_CATALOG} code={sheetRow.status} /> },
+                { label: 'Endpoints', value: sheetRow.endpoints, mono: true },
+              ]}
+            />
+            <CodeBlock title="Raw Payload" language="json" code={JSON.stringify(sheetRow, null, 2)} />
+          </>
+        )}
+      </DetailSheet>
 
       <SecretDialog secret={secret} onClose={() => setSecret(null)} />
       <Toaster />

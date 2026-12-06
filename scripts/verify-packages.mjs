@@ -42,11 +42,29 @@ for (const [tone, role] of [['error', 'alert'], ['success', 'status'], ['warning
 }
 assert.match(renderToStaticMarkup(createElement(Button, {}, 'Continue')), /<button[^>]*>Continue<\\/button>/)
 const css = (specifier) => readFileSync(new URL(import.meta.resolve(specifier)), 'utf8')
-assert.match(css('@x0c/tokens/tokens.css'), /--background:/)
+const tokensCss = css('@x0c/tokens/tokens.css')
+assert.match(tokensCss, /--background:/)
 assert.match(css('@x0c/tokens/theme.css'), /--color-background:/)
 assert.match(css('@x0c/ui/styles.css'), /theme\\.css/)
 assert.ok(css('@x0c/ui/fonts.css').length > 0)
-console.log('Installed tarballs: React rendering, Notice roles and CSS exports verified.')
+
+// Verify dark theme custom properties stay identical between @media and [data-theme="dark"]
+const mediaDarkMatch = tokensCss.match(/@media \\(prefers-color-scheme: dark\\)\\s*\\{\\s*:root:not\\(\\[data-theme="light"\\]\\)\\s*\\{([\\s\\S]*?)\\}\\s*\\}/)
+const attrDarkMatch = tokensCss.match(/:root\\[data-theme="dark"\\]\\s*\\{([\\s\\S]*?)\\}/)
+assert.ok(mediaDarkMatch && attrDarkMatch, 'Expected both dark theme token blocks in tokens.css')
+const normalizeBlock = (block) => block.split('\\n').map((line) => line.trim()).filter(Boolean).sort().join('\\n')
+assert.equal(normalizeBlock(mediaDarkMatch[1]), normalizeBlock(attrDarkMatch[1]), 'Dark theme token blocks diverged in tokens.css')
+
+// Verify subpath exports resolve cleanly
+const dt = await import('@x0c/ui/data-table')
+const cp = await import('@x0c/ui/command-palette')
+const otp = await import('@x0c/ui/otp')
+const cli = await import('@x0c/ui/client')
+assert.equal(typeof dt.DataTable, 'function')
+assert.equal(typeof cp.CommandPalette, 'function')
+assert.equal(typeof otp.InputOTP, 'function')
+assert.equal(typeof cli.createAdminClient, 'function')
+console.log('Installed tarballs: React rendering, Notice roles, dark token parity, subpath exports and CSS exports verified.')
 `)
   run(process.execPath, ['verify.mjs'])
 } finally {

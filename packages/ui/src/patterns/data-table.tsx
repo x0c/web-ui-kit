@@ -5,16 +5,29 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type Column,
   type ColumnDef,
   type OnChangeFn,
   type PaginationState,
+  type RowSelectionState,
   type SortingState,
   type Table as TanStackTable,
 } from '@tanstack/react-table'
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Search,
+  X,
+} from 'lucide-react'
+import { useMemo, useState, type MouseEvent, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
+import { Checkbox } from '../primitives/checkbox'
 import { Input } from '../primitives/input'
 import {
   Select,
@@ -34,7 +47,14 @@ import {
 } from '../primitives/table'
 import { EmptyRow } from './admin-shell'
 
-export type { ColumnDef, OnChangeFn, PaginationState, SortingState } from '@tanstack/react-table'
+export type {
+  Column,
+  ColumnDef,
+  OnChangeFn,
+  PaginationState,
+  RowSelectionState,
+  SortingState,
+} from '@tanstack/react-table'
 
 export interface SearchInputProps {
   value: string
@@ -69,7 +89,7 @@ export function SearchInput({
           }
         }}
         placeholder={placeholder}
-        className="h-8 pr-8 pl-8 text-xs"
+        className="h-8 pr-8 pl-8 text-base sm:text-xs"
       />
       {value && (
         <button
@@ -163,7 +183,7 @@ export function FilterBar({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-between gap-2.5 [&_[data-slot=button]]:h-8 [&_[data-slot=input]]:h-8 [&_[data-slot=input]]:text-xs [&_[data-slot=select-trigger]]:h-8 [&_[data-slot=select-trigger]]:text-xs',
+        'flex flex-wrap items-center justify-between gap-2.5 [&_[data-slot=button]]:h-8 [&_[data-slot=input]]:h-8 [&_[data-slot=input]]:text-base sm:[&_[data-slot=input]]:text-xs [&_[data-slot=select-trigger]]:h-8 [&_[data-slot=select-trigger]]:text-xs',
         className,
       )}
     >
@@ -192,6 +212,44 @@ export function DataTableToolbar({ className, ...props }: DataTableToolbarProps)
   return <FilterBar {...props} className={cn('border-b border-border px-4 py-3 sm:px-5', className)} />
 }
 
+export interface DataTableColumnHeaderProps<TData, TValue> {
+  column: Column<TData, TValue>
+  title: ReactNode
+  className?: string
+}
+
+/** Sortable column header button with direction indicator matching Flat Monochrome tables. */
+export function DataTableColumnHeader<TData, TValue>({
+  column,
+  title,
+  className,
+}: DataTableColumnHeaderProps<TData, TValue>) {
+  if (!column.getCanSort()) {
+    return <span className={className}>{title}</span>
+  }
+  const sorted = column.getIsSorted()
+  return (
+    <button
+      type="button"
+      onClick={column.getToggleSortingHandler()}
+      className={cn(
+        '-ml-1.5 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground',
+        sorted && 'text-foreground',
+        className,
+      )}
+    >
+      <span>{title}</span>
+      {sorted === 'asc' ? (
+        <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />
+      ) : sorted === 'desc' ? (
+        <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />
+      ) : (
+        <ArrowUpDown className="size-3 shrink-0 opacity-50" aria-hidden="true" />
+      )}
+    </button>
+  )
+}
+
 export interface DataTablePaginationLabels {
   emptyResults?: string
   showing?: (start: number, end: number, total: number) => string
@@ -201,6 +259,17 @@ export interface DataTablePaginationLabels {
   previousPage?: string
   nextPage?: string
   lastPage?: string
+}
+
+export interface DataTableCursorPagination {
+  hasNextPage: boolean
+  hasPreviousPage: boolean
+  onNext: () => void
+  onPrevious: () => void
+  pageLabel?: ReactNode
+  summaryLabel?: ReactNode
+  previousLabel?: string
+  nextLabel?: string
 }
 
 export interface DataTablePaginationProps<TData> {
@@ -243,8 +312,7 @@ export function DataTablePagination<TData>({
             value={String(pageSize)}
             onValueChange={(v) => {
               const nextSize = Number(v)
-              table.setPageSize(nextSize)
-              table.setPageIndex(0)
+              table.setPagination({ pageIndex: 0, pageSize: nextSize })
             }}
           >
             <SelectTrigger size="sm" className="h-7 w-[68px] text-xs tabular">
@@ -323,6 +391,8 @@ export interface DataTableProps<TData> {
   onPaginationChange?: OnChangeFn<PaginationState>
   initialPageSize?: number
   pageSizeOptions?: number[]
+  /** Optional cursor-based pagination footer for streams/logs where exact totalRows is unavailable. */
+  cursorPagination?: DataTableCursorPagination
   // Search
   searchable?: boolean
   manualFiltering?: boolean
@@ -337,6 +407,15 @@ export interface DataTableProps<TData> {
   manualSorting?: boolean
   sorting?: SortingState
   onSortingChange?: OnChangeFn<SortingState>
+  // Row selection & bulk actions
+  enableRowSelection?: boolean
+  rowSelection?: RowSelectionState
+  onRowSelectionChange?: OnChangeFn<RowSelectionState>
+  selectAllLabel?: string
+  selectRowLabel?: string
+  selectedCountLabel?: (count: number) => string
+  clearSelectionLabel?: string
+  bulkActions?: (selectedRows: TData[], clearSelection: () => void) => ReactNode
   // Slots & behavior
   paginationLabels?: DataTablePaginationLabels
   skeletonRows?: number
@@ -347,10 +426,49 @@ export interface DataTableProps<TData> {
 }
 
 const CELL_SKELETON_WIDTHS = ['w-24', 'w-32', 'w-20', 'w-16', 'w-28', 'w-14'] as const
+const INTERACTIVE_SELECTOR = 'a, button, input, select, textarea, label, [role="button"], [role="menuitem"], [role="checkbox"], [data-row-click-ignore]'
+
+function isInteractiveEventTarget(target: EventTarget | null, currentTarget: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  const interactive = target.closest(INTERACTIVE_SELECTOR)
+  return Boolean(interactive && interactive !== currentTarget)
+}
+
+function createSelectColumn<TData>(
+  selectAllLabel: string,
+  selectRowLabel: string,
+): ColumnDef<TData, unknown> {
+  return {
+    id: '__x0c_select__',
+    enableSorting: false,
+    enableHiding: false,
+    header: ({ table }) => (
+      <Checkbox
+        checked={
+          table.getIsAllPageRowsSelected()
+            ? true
+            : table.getIsSomePageRowsSelected()
+              ? 'indeterminate'
+              : false
+        }
+        onCheckedChange={(checked) => table.toggleAllPageRowsSelected(Boolean(checked))}
+        aria-label={selectAllLabel}
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        disabled={!row.getCanSelect()}
+        onCheckedChange={(checked) => row.toggleSelected(Boolean(checked))}
+        aria-label={selectRowLabel}
+      />
+    ),
+  }
+}
 
 /**
  * Reusable Flat Monochrome DataTable backed by @tanstack/react-table.
- * Supports uncontrolled client search/sort/pagination as well as controlled server-side pagination.
+ * Supports client/server pagination, cursor pagination, sorting headers, row selection, and bulk actions.
  */
 export function DataTable<TData>({
   columns,
@@ -365,6 +483,7 @@ export function DataTable<TData>({
   onPaginationChange,
   initialPageSize = 20,
   pageSizeOptions = [10, 20, 50, 100],
+  cursorPagination,
   searchable = true,
   manualFiltering = false,
   searchValue: controlledSearch,
@@ -377,6 +496,14 @@ export function DataTable<TData>({
   manualSorting = false,
   sorting: controlledSorting,
   onSortingChange,
+  enableRowSelection = false,
+  rowSelection: controlledRowSelection,
+  onRowSelectionChange,
+  selectAllLabel = 'Select all rows',
+  selectRowLabel = 'Select row',
+  selectedCountLabel = (count) => `${count} selected`,
+  clearSelectionLabel = 'Clear',
+  bulkActions,
   paginationLabels,
   skeletonRows = 5,
   toolbarLeft,
@@ -391,6 +518,7 @@ export function DataTable<TData>({
   })
   const [internalSearch, setInternalSearch] = useState('')
   const [internalSorting, setInternalSorting] = useState<SortingState>([])
+  const [internalRowSelection, setInternalRowSelection] = useState<RowSelectionState>({})
 
   const pagination = controlledPagination ?? internalPagination
   const setPagination = onPaginationChange ?? setInternalPagination
@@ -401,10 +529,18 @@ export function DataTable<TData>({
   })
   const sorting = controlledSorting ?? internalSorting
   const setSorting = onSortingChange ?? setInternalSorting
+  const rowSelection = controlledRowSelection ?? internalRowSelection
+  const setRowSelection = onRowSelectionChange ?? setInternalRowSelection
+
+  const effectiveColumns = useMemo<ColumnDef<TData, unknown>[]>(() => {
+    if (!enableRowSelection) return columns
+    return [createSelectColumn<TData>(selectAllLabel, selectRowLabel), ...columns]
+  }, [columns, enableRowSelection, selectAllLabel, selectRowLabel])
 
   const totalServer = rowCount ?? data.length
-  const skipClientFilter = manualPagination || manualFiltering
-  const pageCount = manualPagination
+  const skipClientFilter = manualPagination || manualFiltering || Boolean(cursorPagination)
+  const useManualPagination = manualPagination || Boolean(cursorPagination)
+  const pageCount = useManualPagination
     ? Math.max(1, Math.ceil(totalServer / Math.max(1, pagination.pageSize)))
     : undefined
 
@@ -412,18 +548,21 @@ export function DataTable<TData>({
   // oxlint-disable-next-line react/incompatible-library
   const table = useReactTable({
     data,
-    columns,
+    columns: effectiveColumns,
     getRowId,
+    enableRowSelection,
     state: {
       pagination,
       sorting,
+      ...(enableRowSelection ? { rowSelection } : {}),
       ...(skipClientFilter ? {} : { globalFilter: search }),
     },
     onPaginationChange: setPagination,
     onSortingChange: setSorting,
+    ...(enableRowSelection ? { onRowSelectionChange: setRowSelection } : {}),
     ...(skipClientFilter ? {} : { onGlobalFilterChange: setSearch }),
     getCoreRowModel: getCoreRowModel(),
-    ...(manualPagination
+    ...(useManualPagination
       ? { manualPagination: true, pageCount, rowCount: totalServer }
       : skipClientFilter
         ? { getPaginationRowModel: getPaginationRowModel() }
@@ -431,8 +570,15 @@ export function DataTable<TData>({
     ...(manualSorting ? { manualSorting: true } : { getSortedRowModel: getSortedRowModel() }),
   })
 
-  const resolvedTotal = manualPagination ? totalServer : table.getFilteredRowModel().rows.length
+  const resolvedTotal = useManualPagination ? totalServer : table.getFilteredRowModel().rows.length
   const rows = table.getRowModel().rows
+  const selectedRows = enableRowSelection ? table.getSelectedRowModel().rows.map((r) => r.original) : []
+  const clearSelection = () => table.resetRowSelection()
+
+  const handleRowClick = (e: MouseEvent<HTMLTableRowElement>, original: TData) => {
+    if (!onRowClick || isInteractiveEventTarget(e.target, e.currentTarget)) return
+    onRowClick(original)
+  }
 
   return (
     <div className={cn('overflow-hidden rounded-lg border border-border bg-card', className)}>
@@ -448,17 +594,49 @@ export function DataTable<TData>({
         right={toolbarRight}
       />
 
+      {enableRowSelection && selectedRows.length > 0 && (
+        <div
+          data-slot="data-table-bulk-bar"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/60 px-4 py-2 text-xs sm:px-5"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="font-medium text-foreground tabular">
+              {selectedCountLabel(selectedRows.length)}
+            </span>
+            <Button type="button" variant="ghost" size="xs" onClick={clearSelection}>
+              {clearSelectionLabel}
+            </Button>
+          </div>
+          {bulkActions && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {bulkActions(selectedRows, clearSelection)}
+            </div>
+          )}
+        </div>
+      )}
+
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(header.column.columnDef.header, header.getContext())}
-                </TableHead>
-              ))}
+              {headerGroup.headers.map((header) => {
+                const sorted = header.column.getIsSorted()
+                const ariaSort =
+                  sorted === 'asc'
+                    ? 'ascending'
+                    : sorted === 'desc'
+                      ? 'descending'
+                      : header.column.getCanSort()
+                        ? 'none'
+                        : undefined
+                return (
+                  <TableHead key={header.id} aria-sort={ariaSort}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                )
+              })}
             </TableRow>
           ))}
         </TableHeader>
@@ -485,8 +663,24 @@ export function DataTable<TData>({
             rows.map((row) => (
               <TableRow
                 key={row.id}
-                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                className={cn(onRowClick && 'cursor-pointer')}
+                data-state={row.getIsSelected() ? 'selected' : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
+                onClick={onRowClick ? (e) => handleRowClick(e, row.original) : undefined}
+                onKeyDown={
+                  onRowClick
+                    ? (e) => {
+                        if (e.target !== e.currentTarget) return
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          onRowClick(row.original)
+                        }
+                      }
+                    : undefined
+                }
+                className={cn(
+                  onRowClick &&
+                    'cursor-pointer focus-visible:bg-muted/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground',
+                )}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
@@ -505,13 +699,50 @@ export function DataTable<TData>({
         </TableBody>
       </Table>
 
-      <DataTablePagination
-        table={table}
-        totalRows={resolvedTotal}
-        loading={loading && rows.length === 0}
-        pageSizeOptions={pageSizeOptions}
-        labels={paginationLabels}
-      />
+      {cursorPagination ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-2.5 text-xs text-muted-foreground sm:px-5">
+          <div className="whitespace-nowrap tabular">
+            {loading && rows.length === 0 ? (
+              <Skeleton className="h-3.5 w-24" />
+            ) : (
+              (cursorPagination.summaryLabel ?? `${rows.length} items`)
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {cursorPagination.pageLabel && (
+              <span className="whitespace-nowrap tabular">{cursorPagination.pageLabel}</span>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              disabled={loading || !cursorPagination.hasPreviousPage}
+              onClick={cursorPagination.onPrevious}
+            >
+              <ChevronLeft className="size-3.5" />
+              {cursorPagination.previousLabel ?? paginationLabels?.previousPage ?? 'Previous'}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              disabled={loading || !cursorPagination.hasNextPage}
+              onClick={cursorPagination.onNext}
+            >
+              {cursorPagination.nextLabel ?? paginationLabels?.nextPage ?? 'Next'}
+              <ChevronRight className="size-3.5" />
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <DataTablePagination
+          table={table}
+          totalRows={resolvedTotal}
+          loading={loading && rows.length === 0}
+          pageSizeOptions={pageSizeOptions}
+          labels={paginationLabels}
+        />
+      )}
     </div>
   )
 }

@@ -43,6 +43,15 @@ export interface CatalogBadgeProps {
   className?: string
 }
 
+const SAFE_COLOR_RE =
+  /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab)\([0-9a-zA-Z.,%\s/-]+\)|var\(--[a-zA-Z0-9_-]+\))$/
+
+function sanitizeCssColor(color?: string): string | undefined {
+  if (typeof color !== 'string') return undefined
+  const trimmed = color.trim()
+  return SAFE_COLOR_RE.test(trimmed) ? trimmed : undefined
+}
+
 /** Server-driven label and color badge that preserves unknown codes verbatim. */
 export function CatalogBadge({
   source,
@@ -51,7 +60,8 @@ export function CatalogBadge({
   variant = 'pill',
   className,
 }: CatalogBadgeProps) {
-  const { label, color, known } = resolveCatalogItem(source, code, locale)
+  const { label, color: rawColor, known } = resolveCatalogItem(source, code, locale)
+  const color = sanitizeCssColor(rawColor)
   if (!known) {
     return (
       <span

@@ -1,5 +1,5 @@
 import { ChevronDown, KeyRound } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { BrandMark } from '../brand/brand-mark'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
@@ -103,7 +103,11 @@ export function SignInScreen({
   className,
 }: SignInScreenProps) {
   const [showLocal, setShowLocal] = useState(!ssoHref || defaultShowLocalForm)
-  const host = typeof window !== 'undefined' ? window.location.host : ''
+  const host = useSyncExternalStore(
+    () => () => {},
+    () => (typeof window !== 'undefined' ? window.location.host : ''),
+    () => '',
+  )
 
   return (
     <div className={cn('flex min-h-svh flex-col items-center justify-center bg-background px-4 text-foreground', className)}>

@@ -6,6 +6,7 @@
     "build": "pnpm --filter @x0c/ui build",
     "typecheck": "pnpm -r typecheck",
     "lint": "oxlint --deny-warnings packages/ui/src apps/playground/src",
+    "test": "node --test packages/ui/tests/ui-kit.test.js",
     "dev:playground": "pnpm --filter @x0c/playground dev",
     "build:playground": "pnpm --filter @x0c/playground build",
     "verify:contrast": "node scripts/verify-contrast.mjs"
