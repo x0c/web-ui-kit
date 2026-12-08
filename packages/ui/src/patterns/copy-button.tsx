@@ -6,8 +6,25 @@ import { toast } from './toaster'
 
 export async function copyText(text: string, copyFailedLabel = 'Unable to copy to clipboard'): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(text)
-    return true
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+    if (typeof document !== 'undefined') {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.setAttribute('readonly', '')
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      ta.style.pointerEvents = 'none'
+      document.body.appendChild(ta)
+      ta.select()
+      const ok = document.execCommand('copy')
+      document.body.removeChild(ta)
+      if (ok) return true
+    }
+    toast.error(copyFailedLabel)
+    return false
   } catch {
     toast.error(copyFailedLabel)
     return false
@@ -46,6 +63,7 @@ export function CopyButton({
       size={showLabel ? 'sm' : 'icon'}
       className={cn(!showLabel && 'size-8', className)}
       aria-label={done ? copiedLabel : label}
+      title={!showLabel ? (done ? copiedLabel : label) : undefined}
       onClick={async () => {
         if (await copyText(value, copyFailedLabel)) {
           setDone(true)

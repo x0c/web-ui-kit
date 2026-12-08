@@ -48,7 +48,7 @@ export function DescriptionList({
                 item.mono && 'font-mono text-[13px] tabular',
               )}
             >
-              <span className={cn('min-w-0 break-words', isEmpty && 'text-muted-foreground')}>
+              <span className={cn('min-w-0 [overflow-wrap:anywhere]', isEmpty && 'text-muted-foreground')}>
                 {isEmpty ? emptyLabel : item.value}
               </span>
               {item.copyValue && (

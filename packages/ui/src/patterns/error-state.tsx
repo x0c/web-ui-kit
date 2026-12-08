@@ -75,7 +75,7 @@ export function ErrorState({
         </div>
         {details && showDetails && (
           <div className="relative mt-2.5">
-            <pre className="max-h-40 overflow-auto rounded-md border border-border bg-background p-2.5 pr-10 text-left font-mono text-[11px] leading-4 text-muted-foreground">
+            <pre className="max-h-40 overflow-auto overscroll-contain rounded-md border border-border bg-background p-2.5 pr-10 text-left font-mono text-[11px] leading-4 text-muted-foreground">
               {details}
             </pre>
             <CopyButton
@@ -129,7 +129,7 @@ export function ErrorState({
         )}
         {details && showDetails && (
           <div className="relative mt-3 w-full">
-            <pre className="max-h-40 overflow-auto rounded-md border border-border bg-muted/60 p-3 pr-10 text-left font-mono text-[11px] leading-4 text-muted-foreground">
+            <pre className="max-h-40 overflow-auto overscroll-contain rounded-md border border-border bg-muted/60 p-3 pr-10 text-left font-mono text-[11px] leading-4 text-muted-foreground">
               {details}
             </pre>
             <CopyButton

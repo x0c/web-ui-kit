@@ -83,9 +83,14 @@ export function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return
           if (e.key === 'Enter' && onSubmit) {
             e.preventDefault()
             onSubmit()
+          } else if (e.key === 'Escape' && value) {
+            e.preventDefault()
+            onChange('')
+            onClear?.()
           }
         }}
         placeholder={placeholder}
@@ -315,7 +320,7 @@ export function DataTablePagination<TData>({
               table.setPagination({ pageIndex: 0, pageSize: nextSize })
             }}
           >
-            <SelectTrigger size="sm" className="h-7 w-[68px] text-xs tabular">
+            <SelectTrigger size="sm" aria-label={labels?.rowsPerPage ?? 'Rows per page'} className="h-7 w-[68px] text-xs tabular">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end">
@@ -577,6 +582,8 @@ export function DataTable<TData>({
 
   const handleRowClick = (e: MouseEvent<HTMLTableRowElement>, original: TData) => {
     if (!onRowClick || isInteractiveEventTarget(e.target, e.currentTarget)) return
+    const sel = typeof window !== 'undefined' ? window.getSelection() : null
+    if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return
     onRowClick(original)
   }
 
