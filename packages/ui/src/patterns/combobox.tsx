@@ -105,7 +105,7 @@ export function Combobox({
                 className="h-full w-full bg-transparent text-base outline-none placeholder:text-muted-foreground/70 sm:text-xs"
               />
             </div>
-            <Command.List className="max-h-60 overflow-y-auto p-1">
+            <Command.List className="max-h-60 overflow-y-auto overscroll-contain p-1">
               <Command.Empty className="py-5 text-center text-xs text-muted-foreground">
                 {emptyLabel}
               </Command.Empty>

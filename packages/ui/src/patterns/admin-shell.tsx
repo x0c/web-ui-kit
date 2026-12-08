@@ -245,12 +245,12 @@ export function MobileTabBar({
     <div className="sticky top-14 z-20 border-b border-border bg-background md:hidden">
     <nav
       aria-label={label}
-      className="flex overflow-x-auto px-4 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex overflow-x-auto overscroll-x-contain px-4 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {items.map((item) => {
         const active = item.id === activeId
         const cls = cn(
-          'relative flex h-11 shrink-0 cursor-pointer items-center gap-1.5 px-3 text-[13px] font-medium whitespace-nowrap transition-colors first:pl-0',
+          'relative flex h-11 shrink-0 cursor-pointer items-center gap-1.5 px-3 text-[13px] font-medium whitespace-nowrap transition-colors first:pl-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground',
           active
             ? 'text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-foreground first:after:left-0'
             : 'text-muted-foreground hover:text-foreground',
@@ -280,7 +280,7 @@ export function MobileTabBar({
 export function AppFrame({ sidebar, maxWidthClassName = 'max-w-[1360px]', children }: { sidebar: ReactNode; maxWidthClassName?: string; children: ReactNode }) {
   return (
     <div className={cn('mx-auto grid grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-24 sm:px-6 md:grid-cols-[204px_minmax(0,1fr)] md:gap-10 md:pt-10', maxWidthClassName)}>
-      <aside className="hidden min-w-0 md:sticky md:top-[88px] md:block md:self-start">{sidebar}</aside>
+      <aside className="hidden min-w-0 md:sticky md:top-[88px] md:block md:max-h-[calc(100dvh-6.5rem)] md:self-start md:overflow-y-auto md:overscroll-contain">{sidebar}</aside>
       <main className="min-w-0">{children}</main>
     </div>
   )

@@ -29,6 +29,16 @@ describe('@x0c/ui subpath exports & tokens parity', () => {
     const norm = (block) => block.split('\n').map((l) => l.trim()).filter(Boolean).sort().join('\n')
     assert.equal(norm(mediaMatch[1]), norm(attrMatch[1]))
   })
+
+  it('ships fundamental browser UX CSS baselines in dist/theme.css', () => {
+    const themeCss = readFileSync(new URL('../dist/theme.css', import.meta.url), 'utf8')
+    assert.match(themeCss, /scrollbar-gutter:\s*stable;/)
+    assert.match(themeCss, /html\s+body\[data-scroll-locked\]/)
+    assert.match(themeCss, /scroll-padding-top:/)
+    assert.match(themeCss, /overflow-wrap:\s*break-word;/)
+    assert.match(themeCss, /touch-action:\s*manipulation;/)
+    assert.match(themeCss, /@media \(prefers-reduced-motion: reduce\)/)
+  })
 })
 
 describe('createAdminClient', () => {

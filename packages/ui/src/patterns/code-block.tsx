@@ -87,8 +87,8 @@ export function CodeBlock({
       )}
       <div
         className={cn(
-          'overflow-x-auto',
-          collapsible && !expanded && cn(collapsedMaxHeightClassName, 'overflow-y-auto'),
+          'overflow-x-auto overscroll-x-contain',
+          collapsible && !expanded && cn(collapsedMaxHeightClassName, 'overflow-y-auto overscroll-y-contain'),
         )}
       >
         <pre className="p-3 font-mono text-[12.5px] leading-5 text-foreground">

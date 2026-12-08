@@ -129,7 +129,7 @@ export function LogViewer({
       <div
         ref={containerRef}
         onScroll={handleScroll}
-        className={cn('overflow-y-auto bg-background font-mono text-xs leading-5', maxHeightClassName)}
+        className={cn('overflow-y-auto overscroll-contain bg-background font-mono text-xs leading-5', maxHeightClassName)}
       >
         {filtered.length === 0 ? (
           <div className="flex h-full min-h-24 items-center justify-center text-muted-foreground">

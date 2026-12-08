@@ -44,7 +44,10 @@ assert.match(renderToStaticMarkup(createElement(Button, {}, 'Continue')), /<butt
 const css = (specifier) => readFileSync(new URL(import.meta.resolve(specifier)), 'utf8')
 const tokensCss = css('@x0c/tokens/tokens.css')
 assert.match(tokensCss, /--background:/)
-assert.match(css('@x0c/tokens/theme.css'), /--color-background:/)
+const themeCss = css('@x0c/tokens/theme.css')
+assert.match(themeCss, /--color-background:/)
+assert.match(themeCss, /scrollbar-gutter:\\s*stable;/)
+assert.match(themeCss, /html\\s+body\\[data-scroll-locked\\]/)
 assert.match(css('@x0c/ui/styles.css'), /theme\\.css/)
 assert.ok(css('@x0c/ui/fonts.css').length > 0)
 

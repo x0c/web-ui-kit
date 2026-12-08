@@ -110,7 +110,7 @@ let browser
 
 try {
   await waitForServer()
-  browser = await chromium.launch()
+  browser = await chromium.launch({ args: ['--disable-features=OverlayScrollbar'] })
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`)
@@ -192,6 +192,80 @@ try {
     if (mobileCheck.scrollWidth > mobileCheck.innerWidth) {
       layoutFailures.push({ check: `mobile-horizontal-overflow:${mobileTab}`, ...mobileCheck })
     }
+  }
+
+  // Fundamental UX baseline checks: zero horizontal layout shift across scrollbar & Radix scroll-lock transitions
+  await page.setViewportSize({ width: 1500, height: 700 })
+  await page.getByRole('button', { name: 'Overview' }).click()
+  await page.waitForTimeout(100)
+
+  const measureGeometry = () =>
+    page.evaluate(() => {
+      const headerInner = document.querySelector('header > div')
+      const main = document.querySelector('main')
+      const overlay = document.querySelector('[data-slot="alert-dialog-overlay"], [data-slot="dialog-overlay"]')
+      const csHtml = getComputedStyle(document.documentElement)
+      const csBody = getComputedStyle(document.body)
+      return {
+        innerWidth: window.innerWidth,
+        scrollable: document.documentElement.scrollHeight > window.innerHeight,
+        scrollbarGutter: csHtml.scrollbarGutter,
+        scrollPaddingTop: csHtml.scrollPaddingTop,
+        overflowWrap: csBody.overflowWrap,
+        headerLeft: headerInner ? Number(headerInner.getBoundingClientRect().left.toFixed(2)) : -1,
+        headerWidth: headerInner ? Number(headerInner.getBoundingClientRect().width.toFixed(2)) : -1,
+        mainLeft: main ? Number(main.getBoundingClientRect().left.toFixed(2)) : -1,
+        overlayRight: overlay ? Number(overlay.getBoundingClientRect().right.toFixed(2)) : null,
+      }
+    })
+
+  const tallBase = await measureGeometry()
+  totalChecked += 3
+  if (tallBase.scrollbarGutter !== 'stable') {
+    layoutFailures.push({ check: 'css-scrollbar-gutter', got: tallBase.scrollbarGutter })
+  }
+  if (tallBase.scrollPaddingTop === 'auto' || tallBase.scrollPaddingTop === '0px') {
+    layoutFailures.push({ check: 'css-scroll-padding-top', got: tallBase.scrollPaddingTop })
+  }
+  if (tallBase.overflowWrap !== 'break-word') {
+    layoutFailures.push({ check: 'css-overflow-wrap', got: tallBase.overflowWrap })
+  }
+
+  // Open AlertDialog (triggers Radix react-remove-scroll) and confirm 0px horizontal shift
+  await page.getByRole('button', { name: 'Revoke' }).click()
+  await page.waitForTimeout(120)
+  const tallWithAlert = await measureGeometry()
+  totalChecked += 2
+  if (Math.abs(tallWithAlert.headerLeft - tallBase.headerLeft) > 0.5 || Math.abs(tallWithAlert.headerWidth - tallBase.headerWidth) > 0.5) {
+    layoutFailures.push({ check: 'scroll-lock-header-shift:alert-dialog', base: tallBase, open: tallWithAlert })
+  }
+  if (Math.abs(tallWithAlert.mainLeft - tallBase.mainLeft) > 0.5) {
+    layoutFailures.push({ check: 'scroll-lock-main-shift:alert-dialog', base: tallBase, open: tallWithAlert })
+  }
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.waitForTimeout(100)
+
+  // Open DropdownMenu (triggers Radix scroll-lock) and confirm 0px horizontal shift
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.waitForTimeout(120)
+  const tallWithMenu = await measureGeometry()
+  totalChecked += 1
+  if (Math.abs(tallWithMenu.headerLeft - tallBase.headerLeft) > 0.5 || Math.abs(tallWithMenu.headerWidth - tallBase.headerWidth) > 0.5) {
+    layoutFailures.push({ check: 'scroll-lock-header-shift:dropdown', base: tallBase, open: tallWithMenu })
+  }
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(100)
+
+  // Resize vertically so page becomes non-scrollable (same width 1500) and confirm 0px horizontal shift
+  await page.setViewportSize({ width: 1500, height: 2400 })
+  await page.waitForTimeout(100)
+  const shortBase = await measureGeometry()
+  totalChecked += 2
+  if (shortBase.scrollable) {
+    layoutFailures.push({ check: 'non-scrollable-precondition', shortBase })
+  }
+  if (Math.abs(shortBase.headerLeft - tallBase.headerLeft) > 0.5 || Math.abs(shortBase.headerWidth - tallBase.headerWidth) > 0.5) {
+    layoutFailures.push({ check: 'scrollbar-toggle-shift', tallBase, shortBase })
   }
 
   console.log(JSON.stringify({ totalChecked, failures, layoutFailures, errors }, null, 2))

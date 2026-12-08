@@ -109,7 +109,7 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof D
 }
 
 function SheetBody({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="sheet-body" className={cn('flex-1 overflow-y-auto p-5', className)} {...props} />
+  return <div data-slot="sheet-body" className={cn('flex-1 overflow-y-auto overscroll-contain p-5', className)} {...props} />
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {

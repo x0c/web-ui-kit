@@ -73,10 +73,10 @@ export function CommandPalette({
             <Command.Input
               autoFocus
               placeholder={placeholder}
-              className="h-full w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/70"
+              className="h-full w-full bg-transparent text-base outline-none placeholder:text-muted-foreground/70 sm:text-sm"
             />
           </div>
-          <Command.List className="max-h-[320px] scroll-pb-3 overflow-y-auto p-1.5 pb-3">
+          <Command.List className="max-h-[320px] scroll-pb-3 overflow-y-auto overscroll-contain p-1.5 pb-3">
             <Command.Empty className="py-8 text-center text-xs text-muted-foreground">
               {emptyLabel}
             </Command.Empty>
