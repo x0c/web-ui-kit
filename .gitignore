@@ -10,3 +10,6 @@ dist-release
 AGENTS.md
 CLAUDE.md
 TASKBOARD.md
+
+__pycache__/
+*.py[cod]
