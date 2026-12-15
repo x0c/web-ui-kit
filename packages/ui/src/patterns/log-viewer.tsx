@@ -1,5 +1,5 @@
 import { ArrowDown, Search } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
 import { Input } from '../primitives/input'
@@ -31,6 +31,28 @@ export interface LogViewerProps {
 }
 
 const LEVELS: readonly ('all' | LogLevel)[] = ['all', 'debug', 'info', 'warn', 'error']
+
+const LogEntryRow = memo(function LogEntryRow({ entry }: { entry: LogEntry }) {
+  return (
+    <div
+      className="flex items-start gap-2.5 px-3 py-1.5 hover:bg-muted/35"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 28px' }}
+    >
+      {entry.timestamp && (
+        <span className="shrink-0 text-muted-foreground/75 tabular">{entry.timestamp}</span>
+      )}
+      <span className={cn('w-11 shrink-0 font-semibold uppercase', LEVEL_STYLES[entry.level])}>
+        {entry.level}
+      </span>
+      {entry.source && (
+        <span className="shrink-0 rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
+          {entry.source}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 break-words text-foreground">{entry.message}</span>
+    </div>
+  )
+})
 
 const LEVEL_STYLES: Record<LogLevel, string> = {
   debug: 'text-muted-foreground',
@@ -138,20 +160,7 @@ export function LogViewer({
         ) : (
           <div className="divide-y divide-border/50">
             {filtered.map((entry) => (
-              <div key={entry.id} className="flex items-start gap-2.5 px-3 py-1.5 hover:bg-muted/35">
-                {entry.timestamp && (
-                  <span className="shrink-0 text-muted-foreground/75 tabular">{entry.timestamp}</span>
-                )}
-                <span className={cn('w-11 shrink-0 font-semibold uppercase', LEVEL_STYLES[entry.level])}>
-                  {entry.level}
-                </span>
-                {entry.source && (
-                  <span className="shrink-0 rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
-                    {entry.source}
-                  </span>
-                )}
-                <span className="min-w-0 flex-1 break-words text-foreground">{entry.message}</span>
-              </div>
+              <LogEntryRow key={entry.id} entry={entry} />
             ))}
           </div>
         )}

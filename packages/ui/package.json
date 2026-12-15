@@ -1,6 +1,6 @@
 {
   "name": "@x0c/ui",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "license": "MIT",
   "description": "Flat Monochrome React 19, Radix UI, and Tailwind CSS v4 primitives and admin console patterns",
   "type": "module",
@@ -45,7 +45,7 @@
     "fonts.css"
   ],
   "scripts": {
-    "build": "tsdown && tsc -p tsconfig.build.json && node -e \"const fs=require('fs'); for (const f of ['tokens.css','theme.css','fonts.css']) fs.copyFileSync('../tokens/src/'+f, 'dist/'+f);\"",
+    "build": "tsdown && tsc -p tsconfig.build.json && node -e \"const fs=require('fs'),p=require('path');for (const f of ['tokens.css','theme.css','fonts.css']) fs.copyFileSync('../tokens/src/'+f, 'dist/'+f);fs.mkdirSync('dist/fonts',{recursive:true});fs.copyFileSync(require.resolve('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'),'dist/fonts/geist-latin-wght-normal.woff2');fs.copyFileSync(require.resolve('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2'),'dist/fonts/geist-mono-latin-wght-normal.woff2');\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

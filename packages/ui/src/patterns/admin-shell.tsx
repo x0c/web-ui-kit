@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { ChevronDown, LogOut, Search } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { BrandLockup, BrandMark } from '../brand/brand-mark'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
@@ -13,7 +13,11 @@ import {
   DropdownMenuTrigger,
 } from '../primitives/dropdown-menu'
 import { Skeleton } from '../primitives/skeleton'
-import { CommandPalette, type CommandAction } from './command-palette'
+import type { CommandAction } from './command-palette'
+
+const LazyCommandPalette = lazy(() =>
+  import('./command-palette').then((m) => ({ default: m.CommandPalette })),
+)
 import { UserAvatar } from './identity'
 
 export interface AdminNavItem {
@@ -402,6 +406,18 @@ export function AdminShell({
   children,
 }: AdminShellProps) {
   const [cmdOpen, setCmdOpen] = useState(false)
+
+  useEffect(() => {
+    if (!enableCommandPalette) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCmdOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [enableCommandPalette])
   const shortcutHint = useSyncExternalStore(
     () => () => {},
     () =>
@@ -486,15 +502,17 @@ export function AdminShell({
         {topbarActions}
       </AppTopbar>
 
-      {enableCommandPalette && (
-        <CommandPalette
-          open={cmdOpen}
-          onOpenChange={setCmdOpen}
-          items={commandItems}
-          placeholder={commandPaletteLabels?.placeholder}
-          emptyLabel={commandPaletteLabels?.emptyLabel}
-          title={commandPaletteLabels?.title}
-        />
+      {enableCommandPalette && cmdOpen && (
+        <Suspense fallback={null}>
+          <LazyCommandPalette
+            open={cmdOpen}
+            onOpenChange={setCmdOpen}
+            items={commandItems}
+            placeholder={commandPaletteLabels?.placeholder}
+            emptyLabel={commandPaletteLabels?.emptyLabel}
+            title={commandPaletteLabels?.title}
+          />
+        </Suspense>
       )}
 
       <MobileTabBar
