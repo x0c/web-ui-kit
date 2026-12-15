@@ -51,7 +51,7 @@ function SheetContent({
       <DialogPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          'fixed inset-y-0 z-50 flex w-full flex-col bg-background shadow-popover outline-none transition ease-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-250 sm:max-w-lg',
+          'fixed inset-y-0 z-50 flex h-dvh w-full flex-col bg-background shadow-popover outline-none transition ease-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-250 sm:max-w-lg',
           side === 'right' &&
             'right-0 border-l border-border data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
           side === 'left' &&
@@ -66,7 +66,7 @@ function SheetContent({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="absolute top-3.5 right-3.5 text-muted-foreground hover:text-foreground"
+              className="absolute top-[max(0.875rem,env(safe-area-inset-top))] right-[max(0.875rem,env(safe-area-inset-right))] text-muted-foreground hover:text-foreground"
               aria-label={closeLabel}
             >
               <XIcon className="size-4" />
@@ -82,7 +82,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn('flex flex-col gap-1 border-b border-border px-5 py-4 pr-12', className)}
+      className={cn('flex flex-col gap-1 border-b border-border px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 pr-12', className)}
       {...props}
     />
   )
@@ -116,7 +116,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn('flex flex-col-reverse gap-2 border-t border-border px-5 py-3.5 sm:flex-row sm:justify-end', className)}
+      className={cn('flex flex-col-reverse gap-2 border-t border-border px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end', className)}
       {...props}
     />
   )

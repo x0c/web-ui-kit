@@ -1,6 +1,6 @@
 import { Command } from 'cmdk'
 import type { LucideIcon } from 'lucide-react'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { cn } from '../lib/utils'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../primitives/dialog'
@@ -64,19 +64,30 @@ export function CommandPalette({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="gap-0 overflow-hidden p-0 sm:max-w-[500px]">
+      <DialogContent
+        showCloseButton={false}
+        className="top-[max(1rem,env(safe-area-inset-top))] translate-y-0 gap-0 overflow-hidden p-0 sm:top-[50%] sm:max-w-[500px] sm:-translate-y-1/2"
+      >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{placeholder}</DialogDescription>
         <Command className="flex h-full w-full flex-col bg-popover text-popover-foreground">
-          <div className="flex h-11 items-center gap-2.5 border-b border-border px-3.5">
+          <div className="flex h-12 items-center gap-2.5 border-b border-border px-3.5 sm:h-11">
             <Search className="size-4 shrink-0 text-muted-foreground" />
             <Command.Input
               autoFocus
               placeholder={placeholder}
               className="h-full w-full bg-transparent text-base outline-none placeholder:text-muted-foreground/70 sm:text-sm"
             />
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              aria-label="Close"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground sm:hidden"
+            >
+              <X className="size-4" />
+            </button>
           </div>
-          <Command.List className="max-h-[320px] scroll-pb-3 overflow-y-auto overscroll-contain p-1.5 pb-3">
+          <Command.List className="max-h-[min(320px,50dvh)] scroll-pb-3 overflow-y-auto overscroll-contain p-1.5 pb-3">
             <Command.Empty className="py-8 text-center text-xs text-muted-foreground">
               {emptyLabel}
             </Command.Empty>
@@ -97,7 +108,7 @@ export function CommandPalette({
                         item.onSelect()
                       }}
                       className={cn(
-                        'flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] outline-none select-none',
+                        'flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2.5 text-sm outline-none select-none sm:py-2 sm:text-[13px]',
                         'data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground',
                       )}
                     >

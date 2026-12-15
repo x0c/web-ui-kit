@@ -88,7 +88,7 @@ export function Combobox({
             disabled={disabled}
             className={cn(
               'w-full justify-between gap-2 font-normal',
-              size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm',
+              size === 'sm' ? 'h-9 px-2.5 text-sm sm:h-8 sm:text-xs' : 'h-9 px-3 text-sm',
               showClear && 'pr-12',
             )}
           >
@@ -118,7 +118,7 @@ export function Combobox({
                     value={[opt.label, opt.value, opt.description ?? '', ...(opt.keywords ?? [])].join(' ')}
                     onSelect={() => !opt.disabled && toggleValue(opt.value)}
                     className={cn(
-                      'flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-xs outline-none select-none',
+                      'flex cursor-pointer items-center gap-2 rounded-sm px-2 py-2.5 text-sm outline-none select-none sm:py-1.5 sm:text-xs',
                       'data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground',
                       opt.disabled && 'pointer-events-none opacity-45',
                     )}
@@ -144,7 +144,7 @@ export function Combobox({
           type="button"
           aria-label={clearLabel}
           onClick={() => onChange(multiple ? [] : '')}
-          className="absolute top-1/2 right-7 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground"
+          className="absolute top-1/2 right-7 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground sm:size-6"
         >
           <X className="size-3.5" />
         </button>

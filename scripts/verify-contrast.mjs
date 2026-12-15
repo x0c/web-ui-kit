@@ -195,9 +195,10 @@ try {
     }
   }
 
-  // Mobile 390px single-line header & zero horizontal overflow check across Overview and Patterns & Data
-  await page.setViewportSize({ width: 390, height: 844 })
-  for (const mobileTab of ['Overview', 'Patterns & Data']) {
+  // Mobile 390px & 375px header, zero horizontal overflow, touch targets, iOS 16px input & CommandPalette checks
+  for (const mobileWidth of [390, 375]) {
+  await page.setViewportSize({ width: mobileWidth, height: 844 })
+  for (const mobileTab of ['Overview', 'Patterns & Data', 'Auth & Forms']) {
     await page.getByRole('button', { name: mobileTab }).click()
     await page.waitForTimeout(100)
     const mobileCheck = await page.evaluate(() => {
@@ -215,7 +216,48 @@ try {
     if (mobileCheck.scrollWidth > mobileCheck.innerWidth) {
       layoutFailures.push({ check: `mobile-horizontal-overflow:${mobileTab}`, ...mobileCheck })
     }
+    // Verify all visible inputs/textareas on mobile are >= 16px (prevents iOS Safari auto-zoom)
+    const inputFontAudit = await page.evaluate(() => {
+      const bad = []
+      for (const el of document.querySelectorAll('input, textarea')) {
+        const r = el.getBoundingClientRect()
+        if (r.width === 0 || r.height === 0) continue
+        const fs = parseFloat(getComputedStyle(el).fontSize)
+        if (fs < 15.5) bad.push({ tag: el.tagName, placeholder: el.getAttribute('placeholder'), fs })
+      }
+      return bad
+    })
+    totalChecked += 1
+    if (inputFontAudit.length > 0) {
+      layoutFailures.push({ check: `mobile-input-font-16px:${mobileWidth}:${mobileTab}`, bad: inputFontAudit })
+    }
     if (mobileTab === 'Overview') {
+      // Verify mobile CommandPalette trigger is visible and opens palette near top of viewport (above soft keyboard)
+      if (mobileWidth === 390) {
+        const cmdBtn = page.getByRole('button', { name: 'Open command palette' })
+        const cmdRect = await cmdBtn.boundingBox()
+        totalChecked += 1
+        if (!cmdRect || cmdRect.width < 32 || cmdRect.height < 32) {
+          layoutFailures.push({ check: 'mobile-cmd-trigger-visible', cmdRect })
+        } else {
+          await cmdBtn.click()
+          await page.waitForTimeout(100)
+          const dlgBox = await page.locator('[data-slot="dialog-content"]').boundingBox()
+          totalChecked += 1
+          if (!dlgBox || dlgBox.y > 160) {
+            layoutFailures.push({ check: 'mobile-cmd-palette-top-anchored', dlgBox })
+          }
+          await page.keyboard.press('Escape')
+          await page.waitForTimeout(80)
+        }
+        // Verify DataTable pagination prev/next buttons are >= 36px on mobile
+        const nextBtn = page.getByRole('button', { name: 'Next page' })
+        const nextBox = await nextBtn.boundingBox()
+        totalChecked += 1
+        if (!nextBox || nextBox.height < 35 || nextBox.width < 35) {
+          layoutFailures.push({ check: 'mobile-pagination-touch-target', nextBox })
+        }
+      }
       const mobileFilterBar = await page.evaluate(() => {
         const bar = document.querySelector('[data-slot="filter-bar"]')
         if (!bar) return null
@@ -255,6 +297,7 @@ try {
         }
       }
     }
+  }
   }
 
   // Fundamental UX baseline checks: zero horizontal layout shift across scrollbar & Radix scroll-lock transitions

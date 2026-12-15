@@ -111,7 +111,7 @@ export function DateRangePicker({
             aria-label={ariaLabel}
             className={cn(
               'w-full justify-start gap-2 font-normal tabular',
-              size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm',
+              size === 'sm' ? 'h-9 px-2.5 text-sm sm:h-8 sm:text-xs' : 'h-9 px-3 text-sm',
               value && 'pr-8',
               !value && 'text-muted-foreground',
             )}
@@ -120,7 +120,7 @@ export function DateRangePicker({
             <span className="truncate">{displayText}</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-[312px] space-y-3 p-3">
+        <PopoverContent align="start" className="w-[min(312px,calc(100vw-1rem))] space-y-3 p-3">
         {resolvedPresets.length > 0 && (
           <div className="space-y-1.5">
             <div className="text-[11px] font-medium text-muted-foreground">
@@ -155,7 +155,7 @@ export function DateRangePicker({
               type={inputType}
               value={draftFrom}
               onChange={(e) => setDraftFrom(e.target.value)}
-              className="h-8 text-base tabular sm:text-xs"
+              className="h-9 text-base tabular sm:h-8 sm:text-xs"
             />
           </label>
           <label className="grid gap-1 text-xs">
@@ -164,7 +164,7 @@ export function DateRangePicker({
               type={inputType}
               value={draftTo}
               onChange={(e) => setDraftTo(e.target.value)}
-              className="h-8 text-base tabular sm:text-xs"
+              className="h-9 text-base tabular sm:h-8 sm:text-xs"
             />
           </label>
         </div>
@@ -202,7 +202,7 @@ export function DateRangePicker({
           type="button"
           aria-label={labels?.clear ?? 'Clear'}
           onClick={() => onChange(null)}
-          className="absolute top-1/2 right-1 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground"
+          className="absolute top-1/2 right-0.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground sm:right-1 sm:size-6"
         >
           <X className="size-3.5" />
         </button>

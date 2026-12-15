@@ -104,7 +104,7 @@ export function SearchInput({
             onChange('')
             onClear?.()
           }}
-          className="absolute top-1/2 right-1 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground"
+          className="absolute top-1/2 right-0.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground sm:right-1 sm:size-6"
         >
           <X className="size-3.5" />
         </button>
@@ -265,7 +265,7 @@ export function DataTableColumnHeader<TData, TValue>({
       type="button"
       onClick={column.getToggleSortingHandler()}
       className={cn(
-        '-ml-1.5 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground',
+        '-ml-1.5 inline-flex h-9 cursor-pointer items-center gap-1 rounded-sm px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground sm:h-7',
         sorted && 'text-foreground',
         className,
       )}
@@ -337,7 +337,7 @@ export function DataTablePagination<TData>({
           `Showing ${start}–${end} of ${totalRows}`
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline">{labels?.rowsPerPage ?? 'Rows'}</span>
           <Select
@@ -347,7 +347,7 @@ export function DataTablePagination<TData>({
               table.setPagination({ pageIndex: 0, pageSize: nextSize })
             }}
           >
-            <SelectTrigger size="sm" aria-label={labels?.rowsPerPage ?? 'Rows per page'} className="h-7 w-[68px] text-xs tabular">
+            <SelectTrigger size="sm" aria-label={labels?.rowsPerPage ?? 'Rows per page'} className="data-[size=sm]:h-9 sm:data-[size=sm]:h-7 w-[68px] text-xs tabular">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end">
@@ -362,7 +362,7 @@ export function DataTablePagination<TData>({
         <span className="whitespace-nowrap tabular">
           {labels?.pageOf ? labels.pageOf(pageIndex + 1, pageCount) : `Page ${pageIndex + 1} of ${pageCount}`}
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5 sm:gap-1">
           <Button
             type="button"
             variant="outline"
@@ -370,6 +370,7 @@ export function DataTablePagination<TData>({
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
             aria-label={labels?.firstPage ?? 'First page'}
+            className="hidden sm:inline-flex"
           >
             <ChevronsLeft />
           </Button>
@@ -380,8 +381,9 @@ export function DataTablePagination<TData>({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
             aria-label={labels?.previousPage ?? 'Previous page'}
+            className="size-9 sm:size-6"
           >
-            <ChevronLeft />
+            <ChevronLeft className="size-4 sm:size-3" />
           </Button>
           <Button
             type="button"
@@ -390,8 +392,9 @@ export function DataTablePagination<TData>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
             aria-label={labels?.nextPage ?? 'Next page'}
+            className="size-9 sm:size-6"
           >
-            <ChevronRight />
+            <ChevronRight className="size-4 sm:size-3" />
           </Button>
           <Button
             type="button"
@@ -400,6 +403,7 @@ export function DataTablePagination<TData>({
             onClick={() => table.setPageIndex(pageCount - 1)}
             disabled={!table.getCanNextPage()}
             aria-label={labels?.lastPage ?? 'Last page'}
+            className="hidden sm:inline-flex"
           >
             <ChevronsRight />
           </Button>
@@ -752,6 +756,7 @@ export function DataTable<TData>({
               size="xs"
               disabled={loading || !cursorPagination.hasPreviousPage}
               onClick={cursorPagination.onPrevious}
+              className="h-9 px-3 sm:h-6 sm:px-2"
             >
               <ChevronLeft className="size-3.5" />
               {cursorPagination.previousLabel ?? paginationLabels?.previousPage ?? 'Previous'}
@@ -762,6 +767,7 @@ export function DataTable<TData>({
               size="xs"
               disabled={loading || !cursorPagination.hasNextPage}
               onClick={cursorPagination.onNext}
+              className="h-9 px-3 sm:h-6 sm:px-2"
             >
               {cursorPagination.nextLabel ?? paginationLabels?.nextPage ?? 'Next'}
               <ChevronRight className="size-3.5" />

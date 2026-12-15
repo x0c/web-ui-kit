@@ -58,6 +58,7 @@
     scrollbar-gutter: stable;
     scroll-padding-top: 4.5rem;
     font-synthesis-weight: none;
+    overscroll-behavior-x: none;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
@@ -83,6 +84,7 @@
   summary,
   [role="button"] {
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
   input:-webkit-autofill,
   input:-webkit-autofill:hover,

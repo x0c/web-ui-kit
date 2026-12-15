@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string = string>({
       aria-label={ariaLabel}
       data-slot="segmented-control"
       className={cn(
-        'inline-flex items-center rounded-md border border-border bg-muted/60 p-0.5',
+        'inline-flex max-w-full items-center overflow-x-auto overscroll-x-contain rounded-md border border-border bg-muted/60 p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         size === 'sm' ? 'h-8' : 'h-9',
         className,
       )}

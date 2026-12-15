@@ -38,6 +38,8 @@ describe('@x0c/ui subpath exports & tokens parity', () => {
     assert.match(themeCss, /font-synthesis-weight:\s*none;/)
     assert.match(themeCss, /overflow-wrap:\s*break-word;/)
     assert.match(themeCss, /touch-action:\s*manipulation;/)
+    assert.match(themeCss, /-webkit-tap-highlight-color:\s*transparent;/)
+    assert.match(themeCss, /overscroll-behavior-x:\s*none;/)
     assert.match(themeCss, /button:not\(:disabled\)/)
     assert.match(themeCss, /input:-webkit-autofill/)
     assert.match(themeCss, /::-webkit-search-cancel-button/)

@@ -83,6 +83,7 @@ export function Toaster({
       position={position}
       duration={duration}
       gap={gap}
+      mobileOffset={{ bottom: 'max(16px, env(safe-area-inset-bottom))', left: 12, right: 12 }}
       icons={{
         success: <CheckCircle2 className="size-4 text-success" />,
         error: <CircleAlert className="size-4 text-destructive" />,

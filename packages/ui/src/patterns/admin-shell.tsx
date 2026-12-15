@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { ChevronDown, LogOut, Search } from 'lucide-react'
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { BrandLockup, BrandMark } from '../brand/brand-mark'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
@@ -119,8 +119,8 @@ export function AppTopbar({
   )
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background">
-      <div className={cn('mx-auto flex h-14 items-center gap-3 px-4 sm:px-6', maxWidthClassName)}>
+    <header className="sticky top-0 z-30 border-b border-border bg-background pt-[env(safe-area-inset-top)]">
+      <div className={cn('mx-auto flex h-14 items-center gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:gap-3 sm:px-6', maxWidthClassName)}>
         {onBrandClick ? (
           <button
             type="button"
@@ -179,7 +179,7 @@ function UserMenu({
         <button
           type="button"
           aria-label={accountMenuLabel}
-          className="ml-1 inline-flex cursor-pointer items-center gap-1 rounded-full pr-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className="ml-0.5 inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-full px-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:ml-1 sm:min-h-8 sm:min-w-8 sm:px-0 sm:pr-1"
         >
           <UserAvatar name={user.displayName} email={user.email} url={user.avatarUrl} size="sm" />
           <ChevronDown className="size-3 text-muted-foreground" aria-hidden="true" />
@@ -241,37 +241,75 @@ export function MobileTabBar({
   renderLink?: AdminShellProps['renderNavLink']
   label?: string
 }) {
+  const navRef = useRef<HTMLElement | null>(null)
+  const [fade, setFade] = useState<{ left: boolean; right: boolean }>({ left: false, right: false })
+
+  const syncFade = useCallback(() => {
+    const el = navRef.current
+    if (!el) return
+    const left = el.scrollLeft > 4
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+    setFade((prev) => (prev.left === left && prev.right === right ? prev : { left, right }))
+  }, [])
+
+  useEffect(() => {
+    syncFade()
+    const el = navRef.current
+    if (!el || items.length === 0) return
+    const activeEl = Array.from(el.querySelectorAll<HTMLElement>('[data-tab-id]')).find(
+      (node) => node.dataset.tabId === activeId,
+    )
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+      syncFade()
+    }
+    window.addEventListener('resize', syncFade)
+    return () => window.removeEventListener('resize', syncFade)
+  }, [activeId, items.length, syncFade])
+
   return (
-    <div className="sticky top-14 z-20 border-b border-border bg-background md:hidden">
-    <nav
-      aria-label={label}
-      className="flex overflow-x-auto overscroll-x-contain px-4 pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {items.map((item) => {
-        const active = item.id === activeId
-        const cls = cn(
-          'relative flex h-11 shrink-0 cursor-pointer items-center gap-1.5 px-3 text-[13px] font-medium whitespace-nowrap transition-colors first:pl-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground',
-          active
-            ? 'text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-foreground first:after:left-0'
-            : 'text-muted-foreground hover:text-foreground',
-        )
-        if (renderLink) {
-          return <span key={item.id}>{renderLink(item, active, item.label, cls)}</span>
-        }
-        return (
-          <button
-            key={item.id}
-            type="button"
-            aria-current={active ? 'page' : undefined}
-            onClick={() => onSelect?.(item.id)}
-            className={cls}
-          >
-            {item.label}
-          </button>
-        )
-      })}
-    </nav>
-    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent" />
+    <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 border-b border-border bg-background md:hidden">
+      <nav
+        ref={navRef}
+        onScroll={syncFade}
+        aria-label={label}
+        className="flex overflow-x-auto overscroll-x-contain scroll-px-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map((item) => {
+          const active = item.id === activeId
+          const cls = cn(
+            'relative flex h-11 shrink-0 cursor-pointer items-center gap-1.5 px-3 text-[13px] font-medium whitespace-nowrap transition-colors first:pl-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground',
+            active
+              ? 'text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-foreground first:after:left-0'
+              : 'text-muted-foreground hover:text-foreground',
+          )
+          if (renderLink) {
+            return (
+              <span key={item.id} data-tab-id={item.id}>
+                {renderLink(item, active, item.label, cls)}
+              </span>
+            )
+          }
+          return (
+            <button
+              key={item.id}
+              type="button"
+              data-tab-id={item.id}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => onSelect?.(item.id)}
+              className={cls}
+            >
+              {item.label}
+            </button>
+          )
+        })}
+      </nav>
+      {fade.left && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-background to-transparent" />
+      )}
+      {fade.right && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-background to-transparent" />
+      )}
     </div>
   )
 }
@@ -279,7 +317,7 @@ export function MobileTabBar({
 /** Two-column workspace: sticky 204px monochrome sidebar beside main content. */
 export function AppFrame({ sidebar, maxWidthClassName = 'max-w-[1360px]', children }: { sidebar: ReactNode; maxWidthClassName?: string; children: ReactNode }) {
   return (
-    <div className={cn('mx-auto grid grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-24 sm:px-6 md:grid-cols-[204px_minmax(0,1fr)] md:gap-10 md:pt-10', maxWidthClassName)}>
+    <div className={cn('mx-auto grid grid-cols-[minmax(0,1fr)] gap-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-6 pb-[max(6rem,calc(4rem+env(safe-area-inset-bottom)))] sm:px-6 md:grid-cols-[204px_minmax(0,1fr)] md:gap-10 md:pt-10', maxWidthClassName)}>
       <aside className="hidden min-w-0 md:sticky md:top-[88px] md:block md:max-h-[calc(100dvh-6.5rem)] md:self-start md:overflow-y-auto md:overscroll-contain">{sidebar}</aside>
       <main className="min-w-0">{children}</main>
     </div>
@@ -417,20 +455,32 @@ export function AdminShell({
         maxWidthClassName={maxWidthClassName}
       >
         {enableCommandPalette && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setCmdOpen(true)}
-            className="hidden h-8 gap-2 px-2.5 text-xs text-muted-foreground sm:inline-flex"
-            aria-label={commandPaletteLabels?.openLabel ?? 'Open command palette'}
-          >
-            <Search className="size-3.5" />
-            <span>{commandPaletteLabels?.trigger ?? 'Search'}</span>
-            <kbd className="rounded border border-border bg-muted px-1 py-0.2 font-mono text-[10px]">
-              {commandPaletteLabels?.shortcut ?? shortcutHint}
-            </kbd>
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setCmdOpen(true)}
+              className="inline-flex size-9 text-muted-foreground sm:hidden"
+              aria-label={commandPaletteLabels?.openLabel ?? 'Open command palette'}
+            >
+              <Search className="size-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setCmdOpen(true)}
+              className="hidden h-8 gap-2 px-2.5 text-xs text-muted-foreground sm:inline-flex"
+              aria-label={commandPaletteLabels?.openLabel ?? 'Open command palette'}
+            >
+              <Search className="size-3.5" />
+              <span>{commandPaletteLabels?.trigger ?? 'Search'}</span>
+              <kbd className="rounded border border-border bg-muted px-1 py-0.2 font-mono text-[10px]">
+                {commandPaletteLabels?.shortcut ?? shortcutHint}
+              </kbd>
+            </Button>
+          </>
         )}
         {topbarExtra}
         {topbarActions}
