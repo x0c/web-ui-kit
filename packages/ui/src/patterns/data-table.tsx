@@ -94,7 +94,7 @@ export function SearchInput({
           }
         }}
         placeholder={placeholder}
-        className="h-8 pr-8 pl-8 text-base sm:text-xs"
+        className="h-9 pr-8 pl-8 text-base sm:h-8 sm:text-xs"
       />
       {value && (
         <button
@@ -127,7 +127,7 @@ export interface FilterSelectProps {
   className?: string
 }
 
-/** Toolbar-aligned select filter (h-8, content-fitting on desktop, full width on mobile). */
+/** Toolbar-aligned select filter (h-9 on mobile, compact h-8 on desktop, inline-friendly). */
 export function FilterSelect({
   value,
   onValueChange,
@@ -141,7 +141,10 @@ export function FilterSelect({
       <SelectTrigger
         size="sm"
         aria-label={ariaLabel}
-        className={cn('h-8 w-full text-xs sm:w-auto sm:min-w-[124px] sm:max-w-[240px]', className)}
+        className={cn(
+          'data-[size=sm]:h-9 sm:data-[size=sm]:h-8 w-auto min-w-[96px] flex-1 text-sm sm:flex-none sm:min-w-[124px] sm:max-w-[240px] sm:text-xs',
+          className,
+        )}
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
@@ -169,7 +172,7 @@ export interface FilterBarProps {
   className?: string
 }
 
-/** Unified two-zone list filter toolbar keeping every inline input, select, and button at h-8 with gap-2. */
+/** Unified responsive list filter toolbar: full-width search + aligned control row on mobile, single h-8 row on desktop. */
 export function FilterBar({
   searchValue,
   onSearchChange,
@@ -187,26 +190,50 @@ export function FilterBar({
 
   return (
     <div
+      data-slot="filter-bar"
       className={cn(
-        'flex flex-wrap items-center justify-between gap-2.5 [&_[data-slot=button]]:h-8 [&_[data-slot=input]]:h-8 [&_[data-slot=input]]:text-base sm:[&_[data-slot=input]]:text-xs [&_[data-slot=select-trigger]]:h-8 [&_[data-slot=select-trigger]]:text-xs',
+        'flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2',
+        '[&_[data-slot=button]]:h-9 sm:[&_[data-slot=button]]:h-8',
+        '[&_[data-slot=input]]:h-9 sm:[&_[data-slot=input]]:h-8 [&_[data-slot=input]]:text-base sm:[&_[data-slot=input]]:text-xs',
+        '[&_[data-slot=select-trigger]]:h-9 sm:[&_[data-slot=select-trigger]]:h-8 [&_[data-slot=select-trigger]]:text-sm sm:[&_[data-slot=select-trigger]]:text-xs',
+        '[&_[data-slot=segmented-control]]:h-9 sm:[&_[data-slot=segmented-control]]:h-8',
         className,
       )}
     >
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-        {showSearch && (
-          <SearchInput
-            value={searchValue ?? ''}
-            onChange={onSearchChange}
-            onSubmit={onSearchSubmit}
-            onClear={onSearchClear}
-            placeholder={searchPlaceholder}
-            clearLabel={searchClearLabel}
-            className={searchInputClassName}
-          />
-        )}
-        {left}
-      </div>
-      {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
+      {showSearch && (
+        <SearchInput
+          value={searchValue ?? ''}
+          onChange={onSearchChange}
+          onSubmit={onSearchSubmit}
+          onClear={onSearchClear}
+          placeholder={searchPlaceholder}
+          clearLabel={searchClearLabel}
+          className={cn('w-full sm:w-64 sm:shrink-0', searchInputClassName)}
+        />
+      )}
+      {(left || right) && (
+        <div
+          data-slot="filter-bar-controls"
+          className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:contents"
+        >
+          {left && (
+            <div
+              data-slot="filter-bar-left"
+              className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:contents"
+            >
+              {left}
+            </div>
+          )}
+          {right && (
+            <div
+              data-slot="filter-bar-right"
+              className="ml-auto flex shrink-0 flex-wrap items-center gap-2"
+            >
+              {right}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

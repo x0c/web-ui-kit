@@ -129,6 +129,29 @@ try {
     await page.getByRole('button', { name: 'Overview' }).click()
     await page.waitForTimeout(80)
 
+    // Verify FilterBar stays on one aligned row on desktop (1280px)
+    const desktopFilterBar = await page.evaluate(() => {
+      const bar = document.querySelector('[data-slot="filter-bar"]')
+      if (!bar) return null
+      const input = bar.querySelector('[data-slot="input"]')
+      const select = bar.querySelector('[data-slot="select-trigger"]')
+      const seg = bar.querySelector('[data-slot="segmented-control"]')
+      if (!input || !select || !seg) return { missing: true }
+      const ir = input.getBoundingClientRect()
+      const sr = select.getBoundingClientRect()
+      const gr = seg.getBoundingClientRect()
+      return {
+        topDiff: Math.max(Math.abs(ir.top - sr.top), Math.abs(ir.top - gr.top)),
+        heightDiff: Math.max(Math.abs(ir.height - sr.height), Math.abs(ir.height - gr.height)),
+      }
+    })
+    if (desktopFilterBar) {
+      totalChecked += 1
+      if (desktopFilterBar.missing || desktopFilterBar.topDiff > 1.5 || desktopFilterBar.heightDiff > 1.5) {
+        layoutFailures.push({ check: `filterbar-desktop-alignment:${mode}`, ...desktopFilterBar })
+      }
+    }
+
     // Verify EditorialSection header title + badge/action stay inline (no unintended wrap)
     const editorialChecks = await page.locator('[data-slot="editorial-section-header"]').evaluateAll((headers) =>
       headers.map((h) => {
@@ -191,6 +214,46 @@ try {
     }
     if (mobileCheck.scrollWidth > mobileCheck.innerWidth) {
       layoutFailures.push({ check: `mobile-horizontal-overflow:${mobileTab}`, ...mobileCheck })
+    }
+    if (mobileTab === 'Overview') {
+      const mobileFilterBar = await page.evaluate(() => {
+        const bar = document.querySelector('[data-slot="filter-bar"]')
+        if (!bar) return null
+        const br = bar.getBoundingClientRect()
+        const cs = getComputedStyle(bar)
+        const innerLeft = br.left + parseFloat(cs.paddingLeft)
+        const innerRight = br.right - parseFloat(cs.paddingRight)
+        const innerWidth = innerRight - innerLeft
+        const input = bar.querySelector('[data-slot="input"]')
+        const select = bar.querySelector('[data-slot="select-trigger"]')
+        const seg = bar.querySelector('[data-slot="segmented-control"]')
+        if (!input || !select || !seg) return { missing: true }
+        const ir = input.getBoundingClientRect()
+        const sr = select.getBoundingClientRect()
+        const gr = seg.getBoundingClientRect()
+        return {
+          searchWidthDiff: Number(Math.abs(ir.width - innerWidth).toFixed(1)),
+          row2TopDiff: Number(Math.abs(sr.top - gr.top).toFixed(1)),
+          row2HeightDiff: Number(Math.abs(sr.height - gr.height).toFixed(1)),
+          leftEdgeDiff: Number(Math.abs(sr.left - innerLeft).toFixed(1)),
+          rightEdgeDiff: Number(Math.abs(gr.right - innerRight).toFixed(1)),
+          searchAboveRow2: sr.top > ir.bottom - 1,
+        }
+      })
+      if (mobileFilterBar) {
+        totalChecked += 1
+        if (
+          mobileFilterBar.missing ||
+          !mobileFilterBar.searchAboveRow2 ||
+          mobileFilterBar.searchWidthDiff > 2 ||
+          mobileFilterBar.row2TopDiff > 1.5 ||
+          mobileFilterBar.row2HeightDiff > 1.5 ||
+          mobileFilterBar.leftEdgeDiff > 2 ||
+          mobileFilterBar.rightEdgeDiff > 2
+        ) {
+          layoutFailures.push({ check: 'filterbar-mobile-alignment', ...mobileFilterBar })
+        }
+      }
     }
   }
 

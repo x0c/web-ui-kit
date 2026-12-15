@@ -14,6 +14,7 @@ import {
   CopyButton,
   DataTable,
   DataTableColumnHeader,
+  FilterSelect,
   DateRangePicker,
   type DateRangeValue,
   DescriptionList,
@@ -206,6 +207,8 @@ export function App() {
   const [regions, setRegions] = useState<string | string[]>(['hongkong', 'seoul'])
   const [dateRange, setDateRange] = useState<DateRangeValue | null>(null)
   const [radioVal, setRadioVal] = useState('balanced')
+  const [tenantSort, setTenantSort] = useState('newest')
+  const [tenantView, setTenantView] = useState<'grid' | 'list'>('grid')
   const [cursorPage, setCursorPage] = useState(0)
   const [shouldCrash, setShouldCrash] = useState(false)
 
@@ -309,6 +312,29 @@ export function App() {
                 initialPageSize={5}
                 pageSizeOptions={[5, 10, 20]}
                 searchPlaceholder="Filter tenants…"
+                toolbarLeft={
+                  <FilterSelect
+                    value={tenantSort}
+                    onValueChange={setTenantSort}
+                    ariaLabel="Sort tenants"
+                    options={[
+                      { value: 'newest', label: 'Newest' },
+                      { value: 'name', label: 'Name' },
+                    ]}
+                  />
+                }
+                toolbarRight={
+                  <SegmentedControl<'grid' | 'list'>
+                    size="sm"
+                    ariaLabel="Tenant layout"
+                    value={tenantView}
+                    onValueChange={setTenantView}
+                    options={[
+                      { value: 'grid', label: 'Grid' },
+                      { value: 'list', label: 'List' },
+                    ]}
+                  />
+                }
                 enableRowSelection
                 onRowClick={(row) => setSheetRow(row)}
                 bulkActions={renderBulkArchiveActions}
