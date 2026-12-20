@@ -1,7 +1,7 @@
 {
   "name": "@x0c/tokens",
   "version": "0.5.5",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Flat Monochrome design tokens and Tailwind CSS v4 theme contract",
   "type": "module",
   "sideEffects": [

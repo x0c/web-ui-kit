@@ -88,7 +88,7 @@ pnpm run lint
 pnpm run dev:playground
 ```
 
-See [Security Policy](SECURITY.md) and [MIT License](LICENSE).
+See [Security Policy](SECURITY.md) and [MITNC-1.0 License](LICENSE).
 
 To verify a candidate without publishing, run `python3 scripts/release.py --build-only --version v<package-version>`. It builds the Playground, checks contrast and narrow layouts in Chromium, installs the packed tarballs in an isolated consumer, and verifies React rendering and CSS exports. The release command requires matching package versions and never overwrites published assets. React Server Components remain outside the supported scope.
 

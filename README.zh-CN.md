@@ -88,7 +88,7 @@ pnpm run lint
 pnpm run dev:playground
 ```
 
-安全上报与本地行为说明见 [SECURITY.md](SECURITY.md)，授权协议见 [MIT License](LICENSE)。
+安全上报与本地行为说明见 [SECURITY.md](SECURITY.md)，授权协议见 [MITNC-1.0 License](LICENSE)。
 
 如需只验证、不发布，运行 `python3 scripts/release.py --build-only --version v<包版本>`。命令会构建演示站，在 Chromium 中检查对比度和窄屏布局，再把实际压缩包安装到隔离的项目，验证 React 渲染和 CSS 导出。正式发布要求两个包的版本与标签一致，已有发布资源不会被覆盖。当前未承诺支持 React Server Components。
 
