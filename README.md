@@ -2,6 +2,10 @@
 
 # web-ui-kit
 
+<!-- no-claude-badge:start -->
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-dc2626.svg)](./LICENSE) [![Anthropic Claude: Prohibited](https://img.shields.io/badge/Anthropic_Claude-Prohibited-dc2626.svg)](./LICENSE)
+<!-- no-claude-badge:end -->
+
 Flat Monochrome React 19, Radix UI, and Tailwind CSS v4 design tokens (`@x0c/tokens`) and admin console component kit (`@x0c/ui`) for embedded developer and operations UIs.
 
 - **Zero runtime brand lock-in**: Neutral tokens and primitives out of the box, with an injectable `brand` slot on `AdminShell` and CSS custom properties for runtime theming.
