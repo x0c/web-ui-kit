@@ -1,6 +1,6 @@
 {
   "name": "@x0c/ui",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Flat Monochrome React 19, Radix UI, and Tailwind CSS v4 primitives and admin console patterns",
   "type": "module",
