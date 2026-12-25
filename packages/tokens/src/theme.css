@@ -50,8 +50,6 @@
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
 
-  --shadow-xs: var(--shadow-xs);
-  --shadow-card: var(--shadow-card);
   --shadow-popover: var(--shadow-popover);
 }
 
