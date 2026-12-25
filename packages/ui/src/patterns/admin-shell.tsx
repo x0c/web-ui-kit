@@ -614,7 +614,7 @@ export function MetricStrip({
     <div
       aria-busy={loading || undefined}
       className={cn(
-        'mb-8 overflow-hidden rounded-lg border border-border bg-card shadow-xs',
+        'mb-8 overflow-hidden rounded-lg border border-border bg-card',
       )}
     >
       <div
@@ -686,7 +686,7 @@ export function InsetList({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cn(
-        'divide-y divide-border overflow-hidden rounded-lg border border-border bg-card shadow-xs',
+        'divide-y divide-border overflow-hidden rounded-lg border border-border bg-card',
         className,
       )}
     >
@@ -712,7 +712,7 @@ export function Panel({
   flush?: boolean
 }) {
   return (
-    <section className={cn('mb-5 overflow-hidden rounded-lg border border-border bg-card shadow-xs', className)}>
+    <section className={cn('mb-5 overflow-hidden rounded-lg border border-border bg-card', className)}>
       {(title || badge || action) && (
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
