@@ -459,6 +459,13 @@ export interface DataTableProps<TData> {
   toolbarRight?: ReactNode
   onRowClick?: (row: TData) => void
   className?: string
+  tableClassName?: string
+}
+
+interface DataTableColumnMeta {
+  className?: string
+  headerClassName?: string
+  cellClassName?: string
 }
 
 const CELL_SKELETON_WIDTHS = ['w-24', 'w-32', 'w-20', 'w-16', 'w-28', 'w-14'] as const
@@ -546,6 +553,7 @@ export function DataTable<TData>({
   toolbarRight,
   onRowClick,
   className,
+  tableClassName,
 }: DataTableProps<TData>) {
   'use no memo'
   const [internalPagination, setInternalPagination] = useState<PaginationState>({
@@ -653,12 +661,13 @@ export function DataTable<TData>({
         </div>
       )}
 
-      <Table>
+      <Table className={tableClassName}>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
                 const sorted = header.column.getIsSorted()
+                const meta = header.column.columnDef.meta as DataTableColumnMeta | undefined
                 const ariaSort =
                   sorted === 'asc'
                     ? 'ascending'
@@ -668,7 +677,7 @@ export function DataTable<TData>({
                         ? 'none'
                         : undefined
                 return (
-                  <TableHead key={header.id} aria-sort={ariaSort}>
+                  <TableHead key={header.id} aria-sort={ariaSort} className={cn(meta?.className, meta?.headerClassName)}>
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}
@@ -685,16 +694,19 @@ export function DataTable<TData>({
           {loading && rows.length === 0 ? (
             Array.from({ length: skeletonRows }).map((_, idx) => (
               <TableRow key={`sk-${idx}`} aria-hidden="true" className="hover:bg-transparent">
-                {table.getVisibleLeafColumns().map((col, colIdx) => (
-                  <TableCell key={col.id}>
-                    <Skeleton
-                      className={cn(
-                        'h-4',
-                        CELL_SKELETON_WIDTHS[(idx + colIdx) % CELL_SKELETON_WIDTHS.length],
-                      )}
-                    />
-                  </TableCell>
-                ))}
+                {table.getVisibleLeafColumns().map((col, colIdx) => {
+                  const meta = col.columnDef.meta as DataTableColumnMeta | undefined
+                  return (
+                    <TableCell key={col.id} className={cn(meta?.className, meta?.cellClassName)}>
+                      <Skeleton
+                        className={cn(
+                          'h-4',
+                          CELL_SKELETON_WIDTHS[(idx + colIdx) % CELL_SKELETON_WIDTHS.length],
+                        )}
+                      />
+                    </TableCell>
+                  )
+                })}
               </TableRow>
             ))
           ) : rows.length > 0 ? (
@@ -720,11 +732,14 @@ export function DataTable<TData>({
                     'cursor-pointer focus-visible:bg-muted/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground',
                 )}
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
+                {row.getVisibleCells().map((cell) => {
+                  const meta = cell.column.columnDef.meta as DataTableColumnMeta | undefined
+                  return (
+                    <TableCell key={cell.id} className={cn(meta?.className, meta?.cellClassName)}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  )
+                })}
               </TableRow>
             ))
           ) : (

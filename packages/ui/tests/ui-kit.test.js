@@ -233,10 +233,11 @@ describe('New patterns & upgraded primitives SSR + structure', () => {
     assert.match(signIn, /Console/)
   })
 
-  it('renders DataTable with cursorPagination and enableRowSelection cleanly', () => {
+  it('renders DataTable with cursorPagination, tableClassName, column meta classes, and enableRowSelection cleanly', () => {
     const html = renderToStaticMarkup(
       createElement(ui.DataTable, {
-        columns: [{ accessorKey: 'name', header: 'Name' }],
+        tableClassName: 'table-fixed min-w-[800px]',
+        columns: [{ accessorKey: 'name', header: 'Name', meta: { className: 'w-[140px]' } }],
         data: [{ name: 'alpha' }, { name: 'beta' }],
         enableRowSelection: true,
         cursorPagination: {
@@ -248,9 +249,37 @@ describe('New patterns & upgraded primitives SSR + structure', () => {
         },
       }),
     )
+    assert.match(html, /table-fixed/)
+    assert.match(html, /w-\[140px\]/)
     assert.match(html, /alpha/)
     assert.match(html, /Cursor #1/)
     assert.match(html, /Select all rows/)
+  })
+
+  it('keeps LoadingButton zero-shift by replacing leading icon in place or overlaying spinner on text-only buttons', () => {
+    const FakeIcon = ({ className }) => createElement('svg', { className, 'data-icon': 'wifi' })
+    const idleWithIcon = renderToStaticMarkup(
+      createElement(ui.LoadingButton, { pending: false }, createElement(FakeIcon, { className: 'size-3.5' }), 'Test'),
+    )
+    assert.match(idleWithIcon, /data-icon="wifi"/)
+    assert.doesNotMatch(idleWithIcon, /animate-spin/)
+
+    const pendingWithIcon = renderToStaticMarkup(
+      createElement(ui.LoadingButton, { pending: true }, createElement(FakeIcon, { className: 'size-3.5' }), 'Test'),
+    )
+    assert.doesNotMatch(pendingWithIcon, /data-icon="wifi"/)
+    assert.match(pendingWithIcon, /size-3\.5.*animate-spin|animate-spin.*size-3\.5/)
+    assert.match(pendingWithIcon, /Test/)
+
+    const pendingTextOnly = renderToStaticMarkup(
+      createElement(ui.LoadingButton, { pending: true }, 'Save'),
+    )
+    assert.match(pendingTextOnly, /invisible/)
+    assert.match(pendingTextOnly, /Save/)
+    assert.match(pendingTextOnly, /animate-spin/)
+
+    const dot = renderToStaticMarkup(createElement(ui.StatusDot, { tone: 'danger' }, 'Unreachable'))
+    assert.match(dot, /min-w-0 truncate/)
   })
 
   it('generates valid date range presets', () => {

@@ -10,7 +10,7 @@ const dotTones: Record<StatusTone, string> = {
   neutral: 'bg-muted-foreground/50',
 }
 
-/** Semantic status dot + label: keeps colored accents strictly on live entity statuses. */
+/** Semantic status dot + label: keeps colored accents strictly on live entity statuses and truncates cleanly inside bounded containers. */
 export function StatusDot({
   tone = 'neutral',
   children,
@@ -21,9 +21,9 @@ export function StatusDot({
   className?: string
 }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium text-foreground', className)}>
+    <span className={cn('inline-flex max-w-full min-w-0 items-center gap-1.5 text-xs font-medium text-foreground', className)}>
       <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', dotTones[tone])} />
-      <span>{children}</span>
+      <span className="min-w-0 truncate">{children}</span>
     </span>
   )
 }
