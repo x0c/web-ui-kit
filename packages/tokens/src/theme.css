@@ -30,10 +30,14 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-surface-subtle: var(--surface-subtle);
   --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -46,6 +50,8 @@
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
 
+  --shadow-xs: var(--shadow-xs);
+  --shadow-card: var(--shadow-card);
   --shadow-popover: var(--shadow-popover);
 }
 

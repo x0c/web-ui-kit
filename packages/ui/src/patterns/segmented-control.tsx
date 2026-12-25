@@ -52,7 +52,7 @@ export function SegmentedControl<T extends string = string>({
               'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-45',
               size === 'sm' ? 'px-2.5 text-xs' : 'px-3 text-[13px]',
               active
-                ? 'bg-background text-foreground shadow-xs'
+                ? 'bg-background text-foreground ring-1 ring-border/70 shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >

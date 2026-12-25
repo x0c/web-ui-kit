@@ -596,6 +596,7 @@ export interface MetricItem {
   label: string
   value?: ReactNode
   subvalue?: ReactNode
+  footer?: ReactNode
   valueClassName?: string
 }
 
@@ -613,7 +614,7 @@ export function MetricStrip({
     <div
       aria-busy={loading || undefined}
       className={cn(
-        'mb-8 overflow-hidden rounded-lg border border-border bg-card',
+        'mb-8 overflow-hidden rounded-lg border border-border bg-card shadow-xs',
       )}
     >
       <div
@@ -633,6 +634,7 @@ export function MetricStrip({
                   {m.value ?? 0}
                 </div>
                 {m.subvalue && <div className="mt-1 truncate text-xs text-muted-foreground tabular">{m.subvalue}</div>}
+                {m.footer && <div className="mt-2">{m.footer}</div>}
               </>
             )}
           </div>
@@ -684,7 +686,7 @@ export function InsetList({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cn(
-        'divide-y divide-border overflow-hidden rounded-lg border border-border bg-card',
+        'divide-y divide-border overflow-hidden rounded-lg border border-border bg-card shadow-xs',
         className,
       )}
     >
@@ -710,7 +712,7 @@ export function Panel({
   flush?: boolean
 }) {
   return (
-    <section className={cn('mb-5 overflow-hidden rounded-lg border border-border bg-card', className)}>
+    <section className={cn('mb-5 overflow-hidden rounded-lg border border-border bg-card shadow-xs', className)}>
       {(title || badge || action) && (
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
@@ -731,28 +733,48 @@ export function Row({
   title,
   meta,
   actions,
+  interactive = false,
+  onClick,
   className,
 }: {
   icon?: ReactNode
   title: ReactNode
   meta?: ReactNode
   actions?: ReactNode
+  interactive?: boolean
+  onClick?: () => void
   className?: string
 }) {
-  return (
-    <div
-      data-slot="row"
-      className={cn(
-        'flex min-h-[64px] items-center gap-3 border-b border-border px-4 py-2.5 last:border-b-0 sm:gap-3.5 sm:px-5',
-        className,
-      )}
-    >
+  const rowCls = cn(
+    'flex min-h-[64px] items-center gap-3 border-b border-border px-4 py-2.5 last:border-b-0 sm:gap-3.5 sm:px-5',
+    (interactive || onClick) && 'cursor-pointer transition-colors hover:bg-accent/55 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground',
+    className,
+  )
+  const content = (
+    <>
       {icon}
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{title}</div>
         {meta && <div className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</div>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+    </>
+  )
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        data-slot="row"
+        onClick={onClick}
+        className={cn(rowCls, 'w-full text-left')}
+      >
+        {content}
+      </button>
+    )
+  }
+  return (
+    <div data-slot="row" className={rowCls}>
+      {content}
     </div>
   )
 }
