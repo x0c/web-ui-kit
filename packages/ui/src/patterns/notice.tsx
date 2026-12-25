@@ -5,9 +5,9 @@ import { cn } from '../lib/utils'
 type Tone = 'error' | 'success' | 'warning' | 'info'
 
 const tones: Record<Tone, string> = {
-  error: 'border-destructive/25 bg-destructive/[0.06] text-destructive [&_svg]:text-destructive',
-  success: 'border-success/25 bg-success/[0.07] text-foreground [&_svg]:text-success',
-  warning: 'border-warning/30 bg-warning/[0.08] text-foreground [&_svg]:text-warning',
+  error: 'border-destructive/25 bg-destructive-soft text-destructive [&_svg]:text-destructive',
+  success: 'border-success/25 bg-success-soft text-foreground [&_svg]:text-success',
+  warning: 'border-warning/30 bg-warning-soft text-foreground [&_svg]:text-warning',
   info: 'border-border bg-muted text-foreground [&_svg]:text-muted-foreground',
 }
 

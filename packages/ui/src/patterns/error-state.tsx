@@ -14,6 +14,7 @@ export interface ErrorStateProps {
   retryLabel?: string
   detailsLabel?: string
   copyDetailsLabel?: string
+  copiedDetailsLabel?: string
   /** Compact inline row layout for attaching calm error feedback beside an affected section or card. */
   compact?: boolean
   fullHeight?: boolean
@@ -33,6 +34,7 @@ export function ErrorState({
   retryLabel = 'Try again',
   detailsLabel = 'Details',
   copyDetailsLabel = 'Copy details',
+  copiedDetailsLabel,
   compact = false,
   fullHeight = false,
   className,
@@ -75,12 +77,13 @@ export function ErrorState({
         </div>
         {details && showDetails && (
           <div className="relative mt-2.5">
-            <pre className="max-h-40 overflow-auto overscroll-contain rounded-md border border-border bg-background p-2.5 pr-10 text-left font-mono text-[11px] leading-4 text-muted-foreground">
+            <pre className="max-h-40 overflow-auto overscroll-contain rounded-md border border-border bg-background p-2.5 pr-10 text-left font-mono text-[11px] leading-4 break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-muted-foreground">
               {details}
             </pre>
             <CopyButton
               value={details}
               label={copyDetailsLabel}
+              copiedLabel={copiedDetailsLabel}
               className="absolute top-1.5 right-1.5 size-6 text-muted-foreground hover:text-foreground"
             />
           </div>
@@ -129,12 +132,13 @@ export function ErrorState({
         )}
         {details && showDetails && (
           <div className="relative mt-3 w-full">
-            <pre className="max-h-40 overflow-auto overscroll-contain rounded-md border border-border bg-muted/60 p-3 pr-10 text-left font-mono text-[11px] leading-4 text-muted-foreground">
+            <pre className="max-h-40 overflow-auto overscroll-contain rounded-md border border-border bg-muted/60 p-3 pr-10 text-left font-mono text-[11px] leading-4 break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-muted-foreground">
               {details}
             </pre>
             <CopyButton
               value={details}
               label={copyDetailsLabel}
+              copiedLabel={copiedDetailsLabel}
               className="absolute top-2 right-2 size-6 text-muted-foreground hover:text-foreground"
             />
           </div>

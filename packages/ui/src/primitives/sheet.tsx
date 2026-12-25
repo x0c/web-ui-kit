@@ -64,6 +64,7 @@ function SheetContent({
         {showCloseButton && (
           <DialogPrimitive.Close asChild>
             <Button
+              type="button"
               variant="ghost"
               size="icon-sm"
               className="absolute top-[max(0.875rem,env(safe-area-inset-top))] right-[max(0.875rem,env(safe-area-inset-right))] text-muted-foreground hover:text-foreground"
@@ -109,7 +110,7 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof D
 }
 
 function SheetBody({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="sheet-body" className={cn('flex-1 overflow-y-auto overscroll-contain p-5', className)} {...props} />
+  return <div data-slot="sheet-body" className={cn('min-w-0 flex-1 overflow-y-auto overscroll-contain p-5', className)} {...props} />
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {

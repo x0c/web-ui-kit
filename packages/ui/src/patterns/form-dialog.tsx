@@ -1,4 +1,4 @@
-import { useRef, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
 import {
@@ -43,20 +43,26 @@ export function FormDialog({
   children,
 }: FormDialogProps) {
   const inFlightRef = useRef(false)
+  const [submitting, setSubmitting] = useState(false)
+  const isPending = pending || submitting
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !pending && !inFlightRef.current && onOpenChange(next)}>
+    <Dialog open={open} onOpenChange={(next) => !isPending && !inFlightRef.current && onOpenChange(next)}>
       <DialogContent closeLabel={closeLabel} className={cn(maxWidthClassName)}>
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            if (pending || inFlightRef.current) return
+            if (isPending || inFlightRef.current) return
             inFlightRef.current = true
-            void Promise.resolve(onSubmit(e)).finally(() => {
-              inFlightRef.current = false
-            })
+            setSubmitting(true)
+            void Promise.resolve()
+              .then(() => onSubmit(e))
+              .finally(() => {
+                inFlightRef.current = false
+                setSubmitting(false)
+              })
           }}
-          className="grid gap-4"
+          className="grid gap-4 [&>*]:min-w-0"
         >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
@@ -67,13 +73,13 @@ export function FormDialog({
 
           {error && <Notice tone="error">{error}</Notice>}
 
-          <div className="grid gap-4">{children}</div>
+          <div className="grid gap-4 [&>*]:min-w-0">{children}</div>
 
           <DialogFooter className="mt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
               {cancelLabel}
             </Button>
-            <LoadingButton type="submit" pending={pending}>
+            <LoadingButton type="submit" pending={isPending}>
               {submitLabel}
             </LoadingButton>
           </DialogFooter>

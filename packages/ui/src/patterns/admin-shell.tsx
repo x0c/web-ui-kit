@@ -41,6 +41,7 @@ export interface CommandPaletteLabels {
   emptyLabel?: string
   title?: string
   shortcut?: string
+  closeLabel?: string
 }
 
 export interface AdminShellProps {
@@ -346,7 +347,7 @@ export function SideNavSection({ children }: { children: ReactNode }) {
 
 function sideNavItemClassName(active?: boolean): string {
   return cn(
-    'flex h-8.5 w-full min-w-0 shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-md px-2.5 text-left text-[13.5px] whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
+    'flex h-8.5 w-full min-w-0 shrink-0 cursor-pointer items-center gap-2.5 overflow-hidden rounded-md px-2.5 text-left text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground',
     active
       ? 'bg-foreground/[0.065] font-medium text-foreground [&_svg]:text-foreground'
       : 'font-normal text-muted-foreground hover:bg-foreground/[0.035] hover:text-foreground [&_svg]:text-muted-foreground/80',
@@ -410,6 +411,7 @@ export function AdminShell({
   useEffect(() => {
     if (!enableCommandPalette) return
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.altKey || e.shiftKey) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setCmdOpen((v) => !v)
@@ -508,9 +510,11 @@ export function AdminShell({
             open={cmdOpen}
             onOpenChange={setCmdOpen}
             items={commandItems}
+            disableShortcut
             placeholder={commandPaletteLabels?.placeholder}
             emptyLabel={commandPaletteLabels?.emptyLabel}
             title={commandPaletteLabels?.title}
+            closeLabel={commandPaletteLabels?.closeLabel}
           />
         </Suspense>
       )}
@@ -686,7 +690,7 @@ export function InsetList({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cn(
-        'divide-y divide-border overflow-hidden rounded-lg border border-border bg-card',
+        'divide-y divide-border overflow-hidden rounded-lg border border-border bg-card [&>[data-slot=row]]:border-b-0',
         className,
       )}
     >

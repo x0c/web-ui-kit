@@ -84,7 +84,7 @@ function TableCardSkeleton({ rows }: { rows: number }) {
         <Skeleton className="h-8 w-24" />
       </div>
       <div className="divide-y divide-border">
-        <div className="flex h-10 items-center gap-4 bg-muted/45 px-4 sm:px-5">
+        <div className="flex h-10 items-center gap-4 bg-surface-subtle px-4 sm:px-5">
           <Skeleton className="h-3 w-14" />
           <Skeleton className="h-3 w-20" />
           <Skeleton className="hidden h-3 w-16 sm:block" />
@@ -201,6 +201,8 @@ export interface ShellSkeletonProps {
   variant?: PageSkeletonVariant
   /** Accessible status label announced once for the loading shell. */
   label?: string
+  /** Matches AdminShell maxWidthClassName to prevent horizontal jump on hydration. */
+  maxWidthClassName?: string
   className?: string
 }
 
@@ -214,6 +216,7 @@ export function ShellSkeleton({
   navCount = 4,
   variant = 'overview',
   label = 'Loading workspace',
+  maxWidthClassName = 'max-w-[1360px]',
   className,
 }: ShellSkeletonProps) {
   return (
@@ -223,8 +226,8 @@ export function ShellSkeleton({
       className={cn('min-h-svh bg-background text-foreground', className)}
     >
       <span className="sr-only">{label}</span>
-      <header className="sticky top-0 z-30 border-b border-border bg-background">
-        <div className="mx-auto flex h-14 max-w-[1160px] items-center gap-3 px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-border bg-background pt-[env(safe-area-inset-top)]">
+        <div className={cn('mx-auto flex h-14 items-center gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:gap-3 sm:px-6', maxWidthClassName)}>
           <Skeleton className="size-6 rounded-md" />
           <Skeleton className="h-4 w-24" />
           <div className="ml-auto flex items-center gap-2">
@@ -240,7 +243,7 @@ export function ShellSkeleton({
         ))}
       </div>
 
-      <div className="mx-auto grid max-w-[1160px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-24 sm:px-6 md:grid-cols-[204px_minmax(0,1fr)] md:gap-12 md:pt-10">
+      <div className={cn('mx-auto grid grid-cols-[minmax(0,1fr)] gap-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-6 pb-[max(6rem,calc(4rem+env(safe-area-inset-bottom)))] sm:px-6 md:grid-cols-[204px_minmax(0,1fr)] md:gap-10 md:pt-10', maxWidthClassName)}>
         <aside aria-hidden="true" className="hidden min-w-0 md:block">
           <div className="flex flex-col gap-1">
             <Skeleton className="mb-2 h-3 w-16" />

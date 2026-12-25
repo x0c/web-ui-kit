@@ -280,6 +280,33 @@ describe('New patterns & upgraded primitives SSR + structure', () => {
 
     const dot = renderToStaticMarkup(createElement(ui.StatusDot, { tone: 'danger' }, 'Unreachable'))
     assert.match(dot, /min-w-0 truncate/)
+
+    const copyBtn = renderToStaticMarkup(
+      createElement(ui.CopyButton, { value: 'abc', label: 'Copy', copiedLabel: 'Copied', showLabel: true }),
+    )
+    assert.match(copyBtn, /inline-grid/)
+    assert.match(copyBtn, /Copy/)
+    assert.match(copyBtn, /Copied/)
+
+    const catBadge = renderToStaticMarkup(
+      createElement(ui.CatalogBadge, {
+        source: [{ code: 'prod', label: 'Production Environment', color: '#16794c' }],
+        code: 'prod',
+        variant: 'tinted',
+      }),
+    )
+    assert.match(catBadge, /max-w-full min-w-0/)
+    assert.match(catBadge, /min-w-0 truncate/)
+    assert.match(catBadge, /title="Production Environment"/)
+
+    const skel = renderToStaticMarkup(createElement(ui.ShellSkeleton))
+    assert.match(skel, /max-w-\[1360px\]/)
+    assert.match(skel, /md:gap-10/)
+
+    const tabs = renderToStaticMarkup(
+      createElement(ui.Tabs, { value: 'a' }, createElement(ui.TabsList, null, createElement(ui.TabsTrigger, { value: 'a' }, 'A'))),
+    )
+    assert.doesNotMatch(tabs, /sm:justify-center/)
   })
 
   it('generates valid date range presets', () => {

@@ -127,6 +127,7 @@ export function ThemeSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
+          type="button"
           variant="ghost"
           size="sm"
           aria-label={t.label}

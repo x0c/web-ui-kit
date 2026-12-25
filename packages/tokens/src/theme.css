@@ -106,7 +106,7 @@
     -webkit-appearance: none;
   }
   ::selection {
-    background: rgb(17 17 16 / 0.14);
+    background: rgb(10 10 10 / 0.14);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) ::selection {

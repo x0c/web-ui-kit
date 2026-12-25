@@ -65,12 +65,13 @@ export function CatalogBadge({
   if (!known) {
     return (
       <span
+        title={label}
         className={cn(
-          'inline-flex h-[22px] items-center rounded-full border border-border bg-card px-2.5 text-xs font-medium whitespace-nowrap text-muted-foreground',
+          'inline-flex h-[22px] max-w-full min-w-0 items-center rounded-full border border-border bg-card px-2.5 text-xs font-medium whitespace-nowrap text-muted-foreground',
           className,
         )}
       >
-        {label}
+        <span className="min-w-0 truncate">{label}</span>
       </span>
     )
   }
@@ -78,8 +79,9 @@ export function CatalogBadge({
   if (variant === 'tinted' && color) {
     return (
       <span
+        title={label}
         className={cn(
-          'inline-flex h-[22px] items-center gap-1.5 rounded-md border px-2 text-xs font-medium whitespace-nowrap text-foreground',
+          'inline-flex h-[22px] max-w-full min-w-0 items-center gap-1.5 rounded-md border px-2 text-xs font-medium whitespace-nowrap text-foreground',
           className,
         )}
         style={{
@@ -88,22 +90,23 @@ export function CatalogBadge({
         }}
       >
         <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-        {label}
+        <span className="min-w-0 truncate">{label}</span>
       </span>
     )
   }
 
   return (
     <span
+      title={label}
       className={cn(
-        'inline-flex h-[22px] items-center gap-1.5 rounded-full border border-border bg-card px-2.5 text-xs font-medium whitespace-nowrap text-foreground/90',
+        'inline-flex h-[22px] max-w-full min-w-0 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 text-xs font-medium whitespace-nowrap text-foreground/90',
         className,
       )}
     >
       {color && (
         <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
       )}
-      {label}
+      <span className="min-w-0 truncate">{label}</span>
     </span>
   )
 }

@@ -60,8 +60,8 @@ export function CopyButton({
     <Button
       type="button"
       variant="ghost"
-      size={showLabel ? 'sm' : 'icon'}
-      className={cn(!showLabel && 'size-8', className)}
+      size={showLabel ? 'sm' : 'icon-sm'}
+      className={cn(className)}
       aria-label={done ? copiedLabel : label}
       title={!showLabel ? (done ? copiedLabel : label) : undefined}
       onClick={async () => {
@@ -76,7 +76,16 @@ export function CopyButton({
       }}
     >
       {done ? <Check aria-hidden="true" className="text-success" /> : <Copy aria-hidden="true" />}
-      {showLabel && (done ? copiedLabel : label)}
+      {showLabel && (
+        <span className="inline-grid">
+          <span className={cn('col-start-1 row-start-1', done && 'invisible')} aria-hidden={done || undefined}>
+            {label}
+          </span>
+          <span className={cn('col-start-1 row-start-1', !done && 'invisible')} aria-hidden={!done || undefined}>
+            {copiedLabel}
+          </span>
+        </span>
+      )}
     </Button>
   )
 }

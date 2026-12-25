@@ -66,17 +66,17 @@ export function Combobox({
     }
   }
 
-  let displayLabel: ReactNode = <span className="text-muted-foreground">{placeholder}</span>
+  let displayLabel: ReactNode = <span className="block truncate text-muted-foreground">{placeholder}</span>
   if (selectedOptions.length === 1) {
-    displayLabel = <span className="truncate">{selectedOptions[0].label}</span>
+    displayLabel = <span className="block truncate">{selectedOptions[0].label}</span>
   } else if (selectedOptions.length > 1) {
-    displayLabel = <span className="truncate tabular">{selectedCountLabel(selectedOptions.length)}</span>
+    displayLabel = <span className="block truncate tabular">{selectedCountLabel(selectedOptions.length)}</span>
   }
 
   const showClear = clearable && selectedValues.length > 0 && !disabled
 
   return (
-    <div className={cn('relative w-full', className)}>
+    <div className={cn('relative w-full min-w-0', className)}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
@@ -87,12 +87,11 @@ export function Combobox({
             aria-label={ariaLabel}
             disabled={disabled}
             className={cn(
-              'w-full justify-between gap-2 font-normal',
+              'w-full min-w-0 justify-between gap-2 font-normal',
               size === 'sm' ? 'h-9 px-2.5 text-sm sm:h-8 sm:text-xs' : 'h-9 px-3 text-sm',
-              showClear && 'pr-12',
             )}
           >
-            <span className="min-w-0 flex-1 text-left">{displayLabel}</span>
+            <span className={cn('min-w-0 flex-1 text-left', clearable && 'pr-8 sm:pr-6')}>{displayLabel}</span>
             <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
           </Button>
         </PopoverTrigger>
@@ -102,7 +101,7 @@ export function Combobox({
               <Search className="size-3.5 shrink-0 text-muted-foreground" />
               <Command.Input
                 placeholder={searchPlaceholder}
-                className="h-full w-full bg-transparent text-base outline-none placeholder:text-muted-foreground/70 sm:text-xs"
+                className="h-full w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground/70 sm:text-xs"
               />
             </div>
             <Command.List className="max-h-60 overflow-y-auto overscroll-contain p-1">

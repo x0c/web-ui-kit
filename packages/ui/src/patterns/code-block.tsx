@@ -11,6 +11,7 @@ export interface CodeBlockProps {
   copyable?: boolean
   copyLabel?: string
   copiedLabel?: string
+  copyFailedLabel?: string
   collapsible?: boolean
   defaultExpanded?: boolean
   collapsedMaxHeightClassName?: string
@@ -28,6 +29,7 @@ export function CodeBlock({
   copyable = true,
   copyLabel,
   copiedLabel,
+  copyFailedLabel,
   collapsible = false,
   defaultExpanded = false,
   collapsedMaxHeightClassName = 'max-h-56',
@@ -80,6 +82,7 @@ export function CodeBlock({
               value={code}
               label={copyLabel}
               copiedLabel={copiedLabel}
+              copyFailedLabel={copyFailedLabel}
               className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
             />
           )}
@@ -96,7 +99,7 @@ export function CodeBlock({
             <code className="grid">
               {lines.map((line, i) => (
                 <span key={i} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-                  <span aria-hidden className="w-6 text-right text-muted-foreground/60 select-none tabular">
+                  <span aria-hidden className="min-w-6 text-right text-muted-foreground/60 select-none tabular">
                     {i + 1}
                   </span>
                   <span>{line || ' '}</span>

@@ -54,7 +54,9 @@ export function ConfirmAction({
           <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             disabled={pending}
+            aria-busy={pending || undefined}
             variant={destructive ? 'destructive' : 'default'}
+            className="relative"
             onClick={async (e) => {
               e.preventDefault()
               if (pending || inFlightRef.current) return
@@ -75,8 +77,12 @@ export function ConfirmAction({
               }
             }}
           >
-            {pending && <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
-            {confirmLabel}
+            <span className={pending ? 'invisible' : undefined}>{confirmLabel}</span>
+            {pending && (
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+              </span>
+            )}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -25,7 +25,7 @@ const DEFAULT_MESSAGES: Record<ConnectionStatus, string> = {
 const TONE_CLASSES: Record<ConnectionStatus, string> = {
   offline: 'border-border bg-muted/70 text-foreground',
   reconnecting: 'border-border bg-muted/50 text-foreground',
-  degraded: 'border-warning/30 bg-warning/[0.07] text-foreground',
+  degraded: 'border-warning/30 bg-warning-soft text-foreground',
 }
 
 /** Restrained connectivity strip for user-impacting offline, interrupted-stream, or degraded states. */
@@ -61,7 +61,7 @@ export function ConnectionBanner({
         )}
         <span className="truncate">{message ?? DEFAULT_MESSAGES[status]}</span>
         {typeof pendingCount === 'number' && pendingCount > 0 && (
-          <span className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground tabular">
+          <span className="shrink-0 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground tabular">
             {pendingLabel(pendingCount)}
           </span>
         )}

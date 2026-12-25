@@ -50,6 +50,13 @@ export function LoadingButton({
     )
   }
 
+  const fallbackSpinnerSize =
+    props.size === 'xs' || props.size === 'icon-xs'
+      ? 'size-3'
+      : props.size === 'sm' || props.size === 'icon-sm'
+        ? 'size-3.5'
+        : 'size-4'
+
   return (
     <Button
       disabled={disabled || pending}
@@ -62,7 +69,7 @@ export function LoadingButton({
       </span>
       {pending && (
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
-          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+          <Loader2 className={cn(fallbackSpinnerSize, 'animate-spin motion-reduce:animate-none')} />
         </span>
       )}
     </Button>

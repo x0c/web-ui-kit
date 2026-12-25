@@ -102,7 +102,7 @@ export function DateRangePicker({
   const inputType = includeTime ? 'datetime-local' : 'date'
 
   return (
-    <div className={cn('relative inline-flex items-center', className)}>
+    <div className={cn('relative inline-flex min-w-0 items-center', className)}>
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <Button
@@ -110,9 +110,9 @@ export function DateRangePicker({
             variant="outline"
             aria-label={ariaLabel}
             className={cn(
-              'w-full justify-start gap-2 font-normal tabular',
+              'w-full min-w-0 justify-start gap-2 font-normal tabular',
               size === 'sm' ? 'h-9 px-2.5 text-sm sm:h-8 sm:text-xs' : 'h-9 px-3 text-sm',
-              value && 'pr-8',
+              'pr-9 sm:pr-8',
               !value && 'text-muted-foreground',
             )}
           >

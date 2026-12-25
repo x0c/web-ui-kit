@@ -22,6 +22,7 @@ export interface CommandPaletteProps {
   placeholder?: string
   emptyLabel?: string
   title?: string
+  closeLabel?: string
   disableShortcut?: boolean
 }
 
@@ -33,6 +34,7 @@ export function CommandPalette({
   placeholder = 'Jump to section or action…',
   emptyLabel = 'No matching commands.',
   title = 'Command Palette',
+  closeLabel = 'Close',
   disableShortcut = false,
 }: CommandPaletteProps) {
   const stateRef = useRef({ open, onOpenChange })
@@ -81,8 +83,8 @@ export function CommandPalette({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              aria-label="Close"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground sm:hidden"
+              aria-label={closeLabel}
+              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground sm:hidden"
             >
               <X className="size-4" />
             </button>

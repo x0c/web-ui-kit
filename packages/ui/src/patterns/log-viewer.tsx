@@ -1,4 +1,4 @@
-import { ArrowDown, Search } from 'lucide-react'
+import { ArrowDown, Search, X } from 'lucide-react'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
@@ -17,6 +17,7 @@ export interface LogEntry {
 export interface LogViewerLabels {
   all?: string
   searchPlaceholder?: string
+  clearSearch?: string
   empty?: string
   jumpToLatest?: string
 }
@@ -49,7 +50,7 @@ const LogEntryRow = memo(function LogEntryRow({ entry }: { entry: LogEntry }) {
           {entry.source}
         </span>
       )}
-      <span className="min-w-0 flex-1 break-words text-foreground">{entry.message}</span>
+      <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-foreground">{entry.message}</span>
     </div>
   )
 })
@@ -141,9 +142,26 @@ export function LogViewer({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return
+                if (e.key === 'Escape' && query) {
+                  e.preventDefault()
+                  setQuery('')
+                }
+              }}
               placeholder={labels?.searchPlaceholder ?? 'Filter logs…'}
-              className="h-7 pl-7 text-base sm:text-xs"
+              className="h-9 pr-9 pl-7 text-base sm:h-7 sm:pr-7 sm:text-xs"
             />
+            {query && (
+              <button
+                type="button"
+                aria-label={labels?.clearSearch ?? 'Clear filter'}
+                onClick={() => setQuery('')}
+                className="absolute top-1/2 right-0.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground sm:right-0.5 sm:size-6"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
         )}
       </div>

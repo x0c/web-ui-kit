@@ -374,6 +374,175 @@ try {
     layoutFailures.push({ check: 'scrollbar-toggle-shift', tallBase, shortBase })
   }
 
+  // Interaction & zero-layout-shift regression gates across core patterns
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.getByRole('button', { name: 'Overview' }).click()
+  await page.waitForTimeout(100)
+
+  // 1. AdminShell Cmd/Ctrl+K opens AND closes CommandPalette cleanly (no double-toggle bug)
+  const modKey = process.platform === 'darwin' ? 'Meta' : 'Control'
+  await page.keyboard.press(`${modKey}+k`)
+  await page.waitForTimeout(150)
+  const cmdOpened = await page.locator('[data-slot="dialog-content"]').isVisible()
+  await page.keyboard.press(`${modKey}+k`)
+  await page.waitForTimeout(150)
+  const cmdClosed = !(await page.locator('[data-slot="dialog-content"]').isVisible())
+  totalChecked += 2
+  if (!cmdOpened || !cmdClosed) {
+    layoutFailures.push({ check: 'cmd-k-toggle-open-close', cmdOpened, cmdClosed })
+  }
+
+  // 2. DataTableColumnHeader sort click produces 0px button/header width shift
+  const idSortBtn = page.locator('thead th button', { hasText: 'ID' })
+  const sortBefore = await idSortBtn.boundingBox()
+  await idSortBtn.click()
+  await page.waitForTimeout(60)
+  const sortAsc = await idSortBtn.boundingBox()
+  await idSortBtn.click()
+  await page.waitForTimeout(60)
+  const sortDesc = await idSortBtn.boundingBox()
+  totalChecked += 2
+  if (
+    !sortBefore ||
+    !sortAsc ||
+    !sortDesc ||
+    Math.abs(sortAsc.width - sortBefore.width) > 0.5 ||
+    Math.abs(sortDesc.width - sortBefore.width) > 0.5
+  ) {
+    layoutFailures.push({ check: 'datatable-sort-header-zero-shift', sortBefore, sortAsc, sortDesc })
+  }
+
+  // 3. ConfirmAction produces 0px button shift on Confirm & Cancel during pending state
+  await page.getByRole('button', { name: 'Revoke' }).click()
+  await page.waitForTimeout(260)
+  const confirmBtn = page.locator('[data-slot="alert-dialog-action"]')
+  const cancelBtn = page.locator('[data-slot="alert-dialog-cancel"]')
+  const confirmBefore = await confirmBtn.boundingBox()
+  const cancelBefore = await cancelBtn.boundingBox()
+  await confirmBtn.click()
+  await page.waitForTimeout(40)
+  const confirmPending = await confirmBtn.boundingBox()
+  const cancelPending = await cancelBtn.boundingBox()
+  totalChecked += 2
+  if (
+    !confirmBefore ||
+    !cancelBefore ||
+    !confirmPending ||
+    !cancelPending ||
+    Math.abs(confirmPending.width - confirmBefore.width) > 0.5 ||
+    Math.abs(cancelPending.x - cancelBefore.x) > 0.5
+  ) {
+    layoutFailures.push({
+      check: 'confirm-action-zero-shift',
+      confirmBefore,
+      confirmPending,
+      cancelBefore,
+      cancelPending,
+    })
+  }
+  await page.waitForTimeout(320)
+
+  // 4. ShellSkeleton matches AdminShell horizontal geometry (0px hydration jump)
+  const shellMainBefore = await page.locator('main').boundingBox()
+  const shellHeaderBefore = await page.locator('header > div').boundingBox()
+  await page.getByRole('button', { name: 'Placeholders' }).click()
+  await page.waitForTimeout(80)
+  await page.getByRole('button', { name: 'Preview ShellSkeleton' }).click()
+  await page.waitForTimeout(80)
+  const skelMain = await page.locator('main').boundingBox()
+  const skelHeader = await page.locator('header > div').boundingBox()
+  await page.getByRole('button', { name: 'Exit Shell Preview' }).click()
+  await page.waitForTimeout(80)
+  totalChecked += 2
+  if (
+    !shellMainBefore ||
+    !skelMain ||
+    !shellHeaderBefore ||
+    !skelHeader ||
+    Math.abs(skelMain.x - shellMainBefore.x) > 0.5 ||
+    Math.abs(skelMain.width - shellMainBefore.width) > 0.5 ||
+    Math.abs(skelHeader.x - shellHeaderBefore.x) > 0.5 ||
+    Math.abs(skelHeader.width - shellHeaderBefore.width) > 0.5
+  ) {
+    layoutFailures.push({
+      check: 'shell-skeleton-geometry-parity',
+      shellMainBefore,
+      skelMain,
+      shellHeaderBefore,
+      skelHeader,
+    })
+  }
+
+  // 5. LoadingButton (icon + text-only), CopyButton(showLabel), and bounded Badge/CatalogBadge/StatusDot checks
+  await page.getByRole('button', { name: 'Auth & Forms' }).click()
+  await page.waitForTimeout(100)
+  const labIcon = page.getByTestId('lab-loading-icon')
+  const labText = page.getByTestId('lab-loading-text')
+  const iconIdleBox = await labIcon.boundingBox()
+  const textIdleBox = await labText.boundingBox()
+  await page.getByTestId('lab-toggle-pending').click()
+  await page.waitForTimeout(60)
+  const iconPendingBox = await labIcon.boundingBox()
+  const textPendingBox = await labText.boundingBox()
+  const iconSvgCount = await labIcon.locator('svg').count()
+  totalChecked += 3
+  if (
+    !iconIdleBox ||
+    !iconPendingBox ||
+    Math.abs(iconPendingBox.width - iconIdleBox.width) > 0.5 ||
+    Math.abs(iconPendingBox.x - iconIdleBox.x) > 0.5 ||
+    iconSvgCount !== 1
+  ) {
+    layoutFailures.push({ check: 'loading-button-icon-zero-shift', iconIdleBox, iconPendingBox, iconSvgCount })
+  }
+  if (
+    !textIdleBox ||
+    !textPendingBox ||
+    Math.abs(textPendingBox.width - textIdleBox.width) > 0.5 ||
+    Math.abs(textPendingBox.x - textIdleBox.x) > 0.5
+  ) {
+    layoutFailures.push({ check: 'loading-button-text-zero-shift', textIdleBox, textPendingBox })
+  }
+
+  const copyBtn = page.getByTestId('zero-shift-lab').getByRole('button', { name: 'Copy' })
+  const copyBefore = await copyBtn.boundingBox()
+  await copyBtn.click()
+  await page.waitForTimeout(80)
+  const copyAfter = await page
+    .getByTestId('zero-shift-lab')
+    .locator('button[aria-label="Copied to clipboard"], button[aria-label="Copy"]')
+    .first()
+    .boundingBox()
+  totalChecked += 1
+  if (
+    !copyBefore ||
+    !copyAfter ||
+    Math.abs(copyAfter.width - copyBefore.width) > 0.5 ||
+    Math.abs(copyAfter.x - copyBefore.x) > 0.5
+  ) {
+    layoutFailures.push({ check: 'copy-button-label-zero-shift', copyBefore, copyAfter })
+  }
+
+  const boundedAudit = await page.getByTestId('bounded-badges').evaluate((box) => {
+    const br = box.getBoundingClientRect()
+    const cs = getComputedStyle(box)
+    const innerMaxRight = br.right - parseFloat(cs.paddingRight) + 1
+    return Array.from(box.children).map((el) => {
+      const r = el.getBoundingClientRect()
+      return {
+        text: (el.textContent || '').trim().slice(0, 24),
+        overflowRight: Number((r.right - innerMaxRight).toFixed(2)),
+        overflowLeft: Number((br.left - r.left).toFixed(2)),
+      }
+    })
+  })
+  totalChecked += boundedAudit.length
+  for (const b of boundedAudit) {
+    if (b.overflowRight > 1 || b.overflowLeft > 1) {
+      layoutFailures.push({ check: 'bounded-badge-no-overflow', ...b })
+    }
+  }
+
   console.log(JSON.stringify({ totalChecked, failures, layoutFailures, errors }, null, 2))
   if (errors.length > 0 || failures.length > 0 || layoutFailures.length > 0) {
     process.exitCode = 1

@@ -197,6 +197,7 @@ export function App() {
   const [password, setPassword] = useState('')
   const [enabled, setEnabled] = useState(true)
   const [pending, setPending] = useState(false)
+  const [labPending, setLabPending] = useState(false)
   const [simLoading, setSimLoading] = useState(false)
   const [skeletonVariant, setSkeletonVariant] = useState<PageSkeletonVariant>('overview')
   const [showShellPreview, setShowShellPreview] = useState(false)
@@ -310,7 +311,7 @@ export function App() {
                 data={simLoading ? [] : SAMPLE_ROWS}
                 loading={simLoading}
                 initialPageSize={5}
-                pageSizeOptions={[5, 10, 20]}
+                pageSizeOptions={[5, 10, 20, 100]}
                 searchPlaceholder="Filter tenants…"
                 toolbarLeft={
                   <FilterSelect
@@ -365,6 +366,7 @@ export function App() {
                       description="Services using this key will immediately stop authenticating."
                       confirmLabel="Revoke"
                       onConfirm={async () => {
+                        await new Promise((r) => setTimeout(r, 250))
                         toast.success('Revoked')
                       }}
                     />
@@ -702,6 +704,51 @@ export function App() {
                   <CatalogBadge source={STATUS_CATALOG} code="active" variant="pill" />
                   <CatalogBadge source={STATUS_CATALOG} code="degraded" variant="tinted" />
                   <CatalogBadge source={STATUS_CATALOG} code="unknown_enum_code" />
+                </div>
+                <div className="space-y-3 border-t border-border pt-4" data-testid="zero-shift-lab">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      data-testid="lab-toggle-pending"
+                      onClick={() => setLabPending((v) => !v)}
+                    >
+                      Toggle Pending
+                    </Button>
+                    <LoadingButton
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      pending={labPending}
+                      data-testid="lab-loading-icon"
+                    >
+                      <Activity className="size-3.5" />
+                      Probe
+                    </LoadingButton>
+                    <LoadingButton
+                      type="button"
+                      size="sm"
+                      pending={labPending}
+                      data-testid="lab-loading-text"
+                    >
+                      Save Changes
+                    </LoadingButton>
+                    <CopyButton
+                      value="zero-shift-token"
+                      label="Copy"
+                      copiedLabel="Copied to clipboard"
+                      showLabel
+                      className="border border-border"
+                    />
+                  </div>
+                  <div className="flex w-[112px] flex-col gap-1.5 overflow-hidden border border-border p-2" data-testid="bounded-badges">
+                    <Badge variant="outline">
+                      <span className="truncate">suzhou-alphaforge-postgres-prod</span>
+                    </Badge>
+                    <CatalogBadge source={[{ code: 'long', label: 'Very Long Production Environment Label', color: '#16794c' }]} code="long" variant="tinted" />
+                    <StatusDot tone="danger">Unreachable connection timeout</StatusDot>
+                  </div>
                 </div>
               </div>
             </Panel>

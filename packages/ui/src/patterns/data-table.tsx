@@ -94,7 +94,7 @@ export function SearchInput({
           }
         }}
         placeholder={placeholder}
-        className="h-9 pr-8 pl-8 text-base sm:h-8 sm:text-xs"
+        className="h-9 pr-9 pl-8 text-base sm:h-8 sm:pr-8 sm:text-xs"
       />
       {value && (
         <button
@@ -276,7 +276,7 @@ export function DataTableColumnHeader<TData, TValue>({
       ) : sorted === 'desc' ? (
         <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />
       ) : (
-        <ArrowUpDown className="size-3 shrink-0 opacity-50" aria-hidden="true" />
+        <ArrowUpDown className="size-3.5 shrink-0 opacity-50" aria-hidden="true" />
       )}
     </button>
   )
@@ -347,7 +347,7 @@ export function DataTablePagination<TData>({
               table.setPagination({ pageIndex: 0, pageSize: nextSize })
             }}
           >
-            <SelectTrigger size="sm" aria-label={labels?.rowsPerPage ?? 'Rows per page'} className="data-[size=sm]:h-9 sm:data-[size=sm]:h-7 w-[68px] text-xs tabular">
+            <SelectTrigger size="sm" aria-label={labels?.rowsPerPage ?? 'Rows per page'} className="data-[size=sm]:h-9 sm:data-[size=sm]:h-7 w-[76px] text-xs tabular">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end">
@@ -460,6 +460,8 @@ export interface DataTableProps<TData> {
   onRowClick?: (row: TData) => void
   className?: string
   tableClassName?: string
+  /** Locks HTML table column widths (`table-fixed`) so dynamic cell state changes never shift sibling columns. */
+  fixedLayout?: boolean
 }
 
 interface DataTableColumnMeta {
@@ -485,6 +487,7 @@ function createSelectColumn<TData>(
     id: '__x0c_select__',
     enableSorting: false,
     enableHiding: false,
+    meta: { className: 'w-10' },
     header: ({ table }) => (
       <Checkbox
         checked={
@@ -554,6 +557,7 @@ export function DataTable<TData>({
   onRowClick,
   className,
   tableClassName,
+  fixedLayout = false,
 }: DataTableProps<TData>) {
   'use no memo'
   const [internalPagination, setInternalPagination] = useState<PaginationState>({
@@ -661,7 +665,7 @@ export function DataTable<TData>({
         </div>
       )}
 
-      <Table className={tableClassName}>
+      <Table className={cn(fixedLayout && 'table-fixed', tableClassName)}>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
@@ -700,7 +704,7 @@ export function DataTable<TData>({
                     <TableCell key={col.id} className={cn(meta?.className, meta?.cellClassName)}>
                       <Skeleton
                         className={cn(
-                          'h-4',
+                          'h-4 max-w-full',
                           CELL_SKELETON_WIDTHS[(idx + colIdx) % CELL_SKELETON_WIDTHS.length],
                         )}
                       />

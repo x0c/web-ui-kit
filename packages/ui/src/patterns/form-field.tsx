@@ -23,7 +23,7 @@ export function FormField({
   children: ReactNode
 }) {
   return (
-    <div className={cn('grid gap-2', className)}>
+    <div className={cn('grid min-w-0 gap-2 [&>*]:min-w-0', className)}>
       <div className={cn('flex items-baseline justify-between gap-3', srOnlyLabel && 'sr-only')}>
         <Label htmlFor={htmlFor} className="text-[13px] font-medium text-foreground/90">
           {label}
